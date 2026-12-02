@@ -14,7 +14,7 @@ struct NextWorkoutEntry: TimelineEntry {
 }
 
 struct NextWorkoutProvider: TimelineProvider {
-    private static let sample = NextWorkoutSnapshot(program: "Upper Lower (4 Day)", dayName: "Mon · Upper",
+    private static let sample = NextWorkoutSnapshot(program: "Upper Lower (4 Day)", dayName: "Day 1 · Upper",
                                                     exercises: ["Bench Press", "Barbell Row", "Lateral Raise", "Curl", "Tricep Pushdown"],
                                                     doneToday: false)
 

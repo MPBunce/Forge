@@ -32,7 +32,7 @@ final class DumbbellFullBodyProgram: ProgramProtocol {
         // a push, a pull, triceps then biceps; Wednesday is dips, pull-ups and laterals
         // with four lower-body lifts.
         trainingDays = [
-            Self.day(0, "Mon · A", [
+            Self.day(0, "A", [
                 ("Dumbbell Bench Press", 8),
                 ("Pull-up", 5),
                 ("Overhead Dumbbell Triceps Extension", 12),
@@ -41,7 +41,7 @@ final class DumbbellFullBodyProgram: ProgramProtocol {
                 ("Single-Leg Dumbbell Calf Raise", 12),
                 ("Hanging Leg Raise", 8),
             ]),
-            Self.day(1, "Wed · B", [
+            Self.day(1, "B", [
                 ("Dips", 5),
                 ("Pull-up", 5),
                 ("Dumbbell Lateral Raise", 12),
@@ -50,7 +50,7 @@ final class DumbbellFullBodyProgram: ProgramProtocol {
                 ("Single-Leg Dumbbell Calf Raise", 12),
                 ("Hanging Leg Raise", 8),
             ]),
-            Self.day(2, "Fri · C", [
+            Self.day(2, "C", [
                 ("Dumbbell Bench Press", 8),
                 ("One-Arm Dumbbell Row", 8),
                 ("Overhead Dumbbell Triceps Extension", 12),

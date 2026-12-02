@@ -30,7 +30,7 @@ struct HybridUpperLowerTests {
         let upperSets = days[1].day.reduce(0) { $0 + $1.sets.count }
         let allToFailure = days.allSatisfy { day in day.day.allSatisfy { ex in ex.sets.allSatisfy { $0.isAmrap } } }
         let fiveEach = days.allSatisfy { $0.day.count == 5 }
-        #expect(names == ["Mon · Lower", "Wed · Upper", "Fri · Lower", "Sun · Upper"])
+        #expect(names == ["Lower", "Upper", "Lower", "Upper"])
         #expect(indexes == [0, 1, 2, 3])
         #expect(lowerSets == 18)  // 4 quad + 4 ham + 4 glute + 3 abs + 3 calves
         #expect(upperSets == 15)  // 4 chest + 4 back + 3 shoulder + 4 arms
@@ -73,7 +73,7 @@ struct DayPagerTests {
         #expect(t1 == "Week 2 · Day 1 · Bench")
         let hybrid = days(["Mon · Lower A", "Wed · Upper A"])
         let t2 = DayPager.title(for: hybrid[1], in: hybrid)
-        #expect(t2 == "Wed · Upper A")
+        #expect(t2 == "Day 2 · Upper A")   // old weekday names show as numbered days
         let ppl = days(["Push", "Pull", "Legs"])
         let t3 = DayPager.title(for: ppl[1], in: ppl)
         #expect(t3 == "Day 2 · Pull")
@@ -95,7 +95,7 @@ struct UpperLowerTests {
 struct DumbbellUpperLowerTests {
     @Test func sameLiftsEachUpperAndLowerDay() {
         let days = DumbbellUpperLowerProgram().trainingDays
-        #expect(days.map(\.dayName) == ["Mon · Upper", "Tue · Lower", "Thu · Upper", "Fri · Lower"])
+        #expect(days.map(\.dayName) == ["Upper", "Lower", "Upper", "Lower"])
         #expect(days[0].day.map(\.name) == days[2].day.map(\.name))
         #expect(days[1].day.map(\.name) == days[3].day.map(\.name))
         // Two sets, both to failure, on everything.
@@ -106,7 +106,7 @@ struct DumbbellUpperLowerTests {
 
     @Test func fullBodyIsThreeWorkouts() {
         let days = DumbbellFullBodyProgram().trainingDays
-        #expect(days.map(\.dayName) == ["Mon · A", "Wed · B", "Fri · C"])
+        #expect(days.map(\.dayName) == ["A", "B", "C"])
         #expect(days.map { $0.day.count } == [7, 7, 6])
         #expect(days[1].day.prefix(3).map(\.name) == ["Dips", "Pull-up", "Dumbbell Lateral Raise"])
         #expect(Template.loadTemplates().contains { $0.programType == .dumbbellFullBody })

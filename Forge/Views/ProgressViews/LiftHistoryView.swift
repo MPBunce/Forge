@@ -34,7 +34,7 @@ struct LiftHistoryView: View {
                     guard !logged.isEmpty else { continue }
                     found.append(Session(id: exercise.persistentModelID,
                                          date: day.completedDate ?? cycle.startDate.addingTimeInterval(Double(day.dayIndex) * 60),
-                                         program: cycle.template, day: day.dayName, sets: logged,
+                                         program: cycle.template, day: day.displayName, sets: logged,
                                          unit: cycle.weightUnit, isBodyweight: Bodyweight.isBodyweight(exercise.name)))
                 }
             }

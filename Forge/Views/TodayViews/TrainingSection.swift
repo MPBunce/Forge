@@ -40,7 +40,7 @@ struct TrainingSection: View {
             CyclesDetailView(cycleId: cycle.id)
         } label: {
             TrainingRow(icon: "dumbbell.fill", tint: .blue,
-                        title: shown?.dayName ?? cycle.template,
+                        title: shown?.displayName ?? cycle.template,
                         detail: "\(cycle.template) · \(shown?.day.count ?? 0) exercises",
                         isDone: finished != nil)
         }

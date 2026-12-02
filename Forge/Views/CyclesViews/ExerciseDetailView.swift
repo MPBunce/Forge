@@ -296,7 +296,7 @@ struct ExerciseDetailView: View {
             .sorted { $0.dayIndex > $1.dayIndex }
         for day in earlierDays {
             if let match = day.day.first(where: { $0.name == name }), !logged(match).isEmpty {
-                return LastSession(sets: logged(match), when: day.completedDate.map(Self.short) ?? day.dayName)
+                return LastSession(sets: logged(match), when: day.completedDate.map(Self.short) ?? day.displayName)
             }
         }
 

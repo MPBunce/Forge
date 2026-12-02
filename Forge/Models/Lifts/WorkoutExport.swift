@@ -23,7 +23,7 @@ enum WorkoutExport {
                         let result = set.completionStatus == .completedSuccessfully ? "Done" : "Missed"
                         rows.append([
                             (day.completedDate ?? cycle.startDate).formatted(dateFormat),
-                            cycle.template, day.dayName, exercise.name,
+                            cycle.template, day.displayName, exercise.name,
                             String(set.setIndex + 1), weight, unit, set.reps.map(String.init) ?? "", result,
                         ].map(field).joined(separator: ","))
                     }

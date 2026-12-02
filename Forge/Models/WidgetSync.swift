@@ -76,7 +76,7 @@ private struct WidgetSyncModifier: ViewModifier {
             // Finished today: nothing left in this cycle.
             return NextWorkoutSnapshot(program: cycle.template, dayName: "Cycle complete", exercises: [], doneToday: true)
         }
-        return NextWorkoutSnapshot(program: cycle.template, dayName: day.dayName,
+        return NextWorkoutSnapshot(program: cycle.template, dayName: day.displayName,
                                    exercises: day.day.sorted { $0.exerciseIndex < $1.exerciseIndex }.map(\.name),
                                    doneToday: doneToday(cycle))
     }

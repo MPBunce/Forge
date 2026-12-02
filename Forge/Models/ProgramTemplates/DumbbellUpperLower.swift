@@ -50,10 +50,10 @@ final class DumbbellUpperLowerProgram: ProgramProtocol {
 
     init() {
         trainingDays = [
-            Self.day(0, "Mon · Upper", Self.upper),
-            Self.day(1, "Tue · Lower", Self.lower),
-            Self.day(2, "Thu · Upper", Self.upper),
-            Self.day(3, "Fri · Lower", Self.lower),
+            Self.day(0, "Upper", Self.upper),
+            Self.day(1, "Lower", Self.lower),
+            Self.day(2, "Upper", Self.upper),
+            Self.day(3, "Lower", Self.lower),
         ]
     }
 }

@@ -230,7 +230,7 @@ struct CycleCell: View {
                     .foregroundStyle(.secondary)
                 if !cycle.trainingDays.isEmpty {
                     TrainingProgress(done: cycle.completedDayCount, total: cycle.trainingDays.count,
-                                     unit: "days", next: cycle.nextDay?.dayName)
+                                     unit: "days", next: cycle.nextDay?.displayName)
                 }
             }
             Spacer()

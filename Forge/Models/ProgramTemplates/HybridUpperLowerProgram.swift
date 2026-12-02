@@ -49,10 +49,10 @@ final class HybridUpperLowerProgram: ProgramProtocol {
             ("Tricep Pushdown", light(2)),
         ] }
         trainingDays = [
-            Self.day(0, "Mon · Lower", lower()),
-            Self.day(1, "Wed · Upper", upper()),
-            Self.day(2, "Fri · Lower", lower()),
-            Self.day(3, "Sun · Upper", upper()),
+            Self.day(0, "Lower", lower()),
+            Self.day(1, "Upper", upper()),
+            Self.day(2, "Lower", lower()),
+            Self.day(3, "Upper", upper()),
         ]
     }
 }

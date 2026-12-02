@@ -182,6 +182,16 @@ class Exercise {
 class TrainingDay {
     var dayIndex: Int = 0
     var dayName: String = ""
+
+    /// The name to show: days are numbered, not tied to weekdays, so cycles saved with
+    /// "Mon · Upper" read "Day 1 · Upper".
+    var displayName: String {
+        guard let r = dayName.range(of: #"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*·\s*"#, options: .regularExpression) else {
+            return dayName
+        }
+        let rest = String(dayName[r.upperBound...])
+        return rest.isEmpty ? "Day \(dayIndex + 1)" : "Day \(dayIndex + 1) · \(rest)"
+    }
     @Relationship(deleteRule: .cascade, originalName: "day", inverse: \Exercise.trainingDay)
     var storedExercises: [Exercise]? = []
     var day: [Exercise] {

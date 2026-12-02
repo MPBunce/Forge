@@ -519,12 +519,8 @@ struct DayPager: View {
         return Int(day.dayName[range].dropFirst(5))
     }
 
-    /// "Mon" from names like "Mon · Lower A".
-    static func weekday(of day: TrainingDay) -> String? {
-        let symbols = Calendar.current.shortWeekdaySymbols
-        let prefix = String(day.dayName.prefix(3))
-        return symbols.contains(prefix) ? prefix : nil
-    }
+    /// Days are numbered rather than named for weekdays, so you can train on any day.
+    static func weekday(of day: TrainingDay) -> String? { nil }
 
     /// The day's name without the week, day number or weekday prefixes the pager already shows.
     static func shortName(_ day: TrainingDay) -> String {
