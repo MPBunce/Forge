@@ -375,7 +375,7 @@ struct SetDisplayValues: View {
             .fixedSize()
 
             if set.isAmrap {
-                Text(set.amrapTargetReps.map { showsRepRanges ? Progression.rangeText(forTarget: $0) : "AMRAP \($0)+" } ?? "AMRAP")
+                Text(set.amrapTargetReps.map { showsRepRanges ? Progression.rangeText(of: set) : "AMRAP \($0)+" } ?? "AMRAP")
                     .font(.caption2)
                     .fontWeight(.medium)
                     .lineLimit(1)

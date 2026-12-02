@@ -69,6 +69,7 @@ struct ExerciseDetailView: View {
     @State private var movedUpFrom: Double?
     @State private var note: String?
     @State private var editingNote = false
+    @State private var editingRange = false
     @State private var showingPlus = false
     private var plus = ForgePlus.shared
     /// The best this lift had been before today's sets, to spot a new PB.
@@ -95,6 +96,22 @@ struct ExerciseDetailView: View {
                             .multilineTextAlignment(.leading)
                     }
                     .buttonStyle(.plain)
+                    .padding(.horizontal)
+                    .padding(.bottom, 6)
+                }
+                if let range = rangeSummary(sets) {
+                    Button { editingRange = true } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.left.and.right")
+                            Text("\(range.low)–\(range.high) reps")
+                            Text("Edit").foregroundStyle(.tint)
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Rep range \(range.low) to \(range.high). Edit")
                     .padding(.horizontal)
                     .padding(.bottom, 6)
                 }
@@ -147,6 +164,12 @@ struct ExerciseDetailView: View {
         .sheet(isPresented: $showingPlus) {
             NavigationStack { ForgePlusView() }
         }
+        .sheet(isPresented: $editingRange) {
+            let range = rangeSummary(sets) ?? (8, 12)
+            RepRangeEditor(name: exercise?.name ?? "", low: range.low, high: range.high) { low, high in
+                if let exercise { Progression.setRange(low, high, on: exercise) }
+            }
+        }
         .onAppear(perform: loadWeightStep)
         .sheet(isPresented: $showingAddSetSheet) {
             AddSetView { weight, reps in
@@ -179,6 +202,16 @@ struct ExerciseDetailView: View {
     }
 
     private var isBodyweight: Bool { Bodyweight.isBodyweight(exercise?.name ?? "") }
+
+    /// The range of the next set to do, in rep-range programs; nil once every set is done.
+    private func rangeSummary(_ sets: [ExerciseSet]) -> (low: Int, high: Int)? {
+        guard progressionMode == .ranges,
+              let next = sets.first(where: { $0.completionStatus == .notStarted }) else { return nil }
+        if next.isAmrap, let target = next.amrapTargetReps { return (target, Progression.top(of: next)) }
+        // Straight sets in a range program: offer the movement's usual range to start from.
+        let target = MovementReps.target(for: exercise?.name ?? "") ?? (next.reps ?? 8)
+        return (target, Progression.top(forTarget: target))
+    }
     private var usesRepRanges: Bool { Progression.usesRepRanges(cycle) }
 
     private var progressionMode: Progression.Mode? { Progression.mode(for: exercise, in: cycle) }

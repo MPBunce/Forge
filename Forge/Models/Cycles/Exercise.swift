@@ -17,10 +17,13 @@ class ExerciseSet {
     var isEditable: Bool = true
     var isAmrap: Bool = false
     var amrapTargetReps: Int?
+    /// The top of a rep range the user set themselves; nil uses the usual top for the target.
+    var repRangeTop: Int?
     var completionStatus: SetCompletionStatus = SetCompletionStatus.notStarted
     var exercise: Exercise?
     
-    init(setIndex: Int, weight: Double? = nil, reps: Int? = nil, isEditable: Bool = true, isAmrap: Bool = false, amrapTargetReps: Int? = nil, completionStatus: SetCompletionStatus = .notStarted) {
+    init(setIndex: Int, weight: Double? = nil, reps: Int? = nil, isEditable: Bool = true, isAmrap: Bool = false, amrapTargetReps: Int? = nil, repRangeTop: Int? = nil, completionStatus: SetCompletionStatus = .notStarted) {
+        self.repRangeTop = repRangeTop
         self.setIndex = setIndex
         self.weight = weight
         self.reps = reps
@@ -38,6 +41,7 @@ class ExerciseSet {
             isEditable: isEditable,
             isAmrap: isAmrap,
             amrapTargetReps: amrapTargetReps,
+            repRangeTop: repRangeTop,
             completionStatus: .notStarted // Reset completion status on copy
         )
     }

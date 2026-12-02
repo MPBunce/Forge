@@ -69,7 +69,8 @@ struct CyclesDetailView: View {
                     lift: ExerciseSwaps.split(exercise.name).base,
                     choice: Binding(get: { ExerciseSwaps.split(exercise.name).base },
                                     set: { swap(exercise, to: $0) }),
-                    note: "Changes it on this day and every day still to do. Finished days keep what you did."
+                    note: "Changes it on this day and every day still to do. Finished days keep what you did.",
+                    programLift: programLift(for: exercise)
                 )
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { swapping = nil } }
@@ -183,9 +184,11 @@ struct CyclesDetailView: View {
                 }
                 .sheet(isPresented: $addingExercise) {
                     NavigationStack {
-                        AddExerciseView { name, sets, reps in
+                        AddExerciseView(ranges: selectedCycle.map(Progression.usesRepRanges) ?? false) { name, sets, reps, top in
                             let next = (selectedDay.day.map(\.exerciseIndex).max() ?? -1) + 1
-                            selectedDay.day.append(Exercise(exerciseIndex: next, name: name, sets: SetScheme.straight(sets, reps: reps)))
+                            let exercise = Exercise(exerciseIndex: next, name: name, sets: SetScheme.straight(sets, reps: reps))
+                            if let top { Progression.setRange(reps, top, on: exercise) }
+                            selectedDay.day.append(exercise)
                         }
                     }
                     .presentationDetents([.medium, .large])
@@ -271,7 +274,7 @@ struct CyclesDetailView: View {
     // MARK: - Helper Methods
     private static func setSummary(_ set: ExerciseSet, unit: String, ranges: Bool) -> String {
         let reps: String? = ranges && set.isAmrap && set.amrapTargetReps != nil
-            ? "\(Progression.rangeText(forTarget: set.amrapTargetReps ?? 0)) reps"
+            ? "\(Progression.rangeText(of: set)) reps"
             : set.reps.map { "\($0)\(set.isAmrap ? "+" : "") reps" }
         let isBodyweight = Bodyweight.isBodyweight(set.exercise?.name ?? "")
         let weight: String? = isBodyweight
@@ -296,6 +299,17 @@ struct CyclesDetailView: View {
             }
         }
         try? context.save()
+    }
+
+    /// The program's own lift in this exercise's slot, or nil for custom programs and added exercises.
+    private func programLift(for exercise: Exercise) -> String? {
+        guard let cycle = selectedCycle, let template = Template.named(cycle.template) else { return nil }
+        let settings = UserSettings(from: Settings.defaultSettings)
+        let days = template.programType.createProgram(with: settings).generateDays(with: settings)
+        guard let day = exercise.trainingDay,
+              let slot = days.first(where: { $0.dayIndex == day.dayIndex })?
+                .day.first(where: { $0.exerciseIndex == exercise.exerciseIndex }) else { return nil }
+        return ExerciseSwaps.split(slot.name).base
     }
 
     /// Renames a lift on the open day and every day not yet done, keeping sets and reps.
@@ -342,26 +356,42 @@ struct CyclesDetailView: View {
     }
 }
 
-/// Forge Plus: add an exercise to one training day of a running cycle.
+/// Forge Plus: add an exercise to one training day of a running cycle. In rep-range
+/// programs it takes a range, suggested from the exercise's name until you change it.
 private struct AddExerciseView: View {
-    let onAdd: (_ name: String, _ sets: Int, _ reps: Int) -> Void
+    var ranges = false
+    let onAdd: (_ name: String, _ sets: Int, _ reps: Int, _ top: Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var sets = 3
     @State private var reps = 10
+    @State private var low = 8
+    @State private var high = 12
+    @State private var rangeEdited = false
+
+    private var trimmed: String { name.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
         Form {
             Section {
                 TextField("Exercise name", text: $name)
+                    .onChange(of: name) { suggest() }
                 Stepper(value: $sets, in: 1...10) {
                     LabeledContent("Sets", value: "\(sets)")
                 }
-                Stepper(value: $reps, in: 1...50) {
-                    LabeledContent("Reps", value: "\(reps)")
+                if ranges {
+                    RepRangeFields(low: $low, high: $high)
+                        .onChange(of: low) { rangeEdited = true }
+                        .onChange(of: high) { rangeEdited = true }
+                } else {
+                    Stepper(value: $reps, in: 1...50) {
+                        LabeledContent("Reps", value: "\(reps)")
+                    }
                 }
             } footer: {
-                Text("Enter the weight on each set when you log it.")
+                Text(ranges
+                     ? "When every set reaches the top of the range, Forge starts you heavier next time. Enter the weight when you log each set."
+                     : "Enter the weight on each set when you log it.")
             }
         }
         .navigationTitle("Add Exercise")
@@ -372,12 +402,88 @@ private struct AddExerciseView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Add") {
-                    onAdd(name.trimmingCharacters(in: .whitespaces), sets, reps)
+                    if ranges { onAdd(trimmed, sets, low, high) } else { onAdd(trimmed, sets, reps, nil) }
                     dismiss()
                 }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(trimmed.isEmpty)
             }
         }
+    }
+
+    /// Fills in the movement's usual range until the user picks their own.
+    private func suggest() {
+        guard ranges, !rangeEdited, let target = MovementReps.target(for: trimmed) else { return }
+        low = target
+        high = Progression.top(forTarget: target)
+        // Setting these fired onChange; this was a suggestion, not the user's choice.
+        DispatchQueue.main.async { rangeEdited = false }
+    }
+}
+
+/// "From" and "To" steppers for a rep range, keeping To above From.
+struct RepRangeFields: View {
+    @Binding var low: Int
+    @Binding var high: Int
+
+    var body: some View {
+        Stepper(value: $low, in: 1...49) {
+            LabeledContent("Reps from", value: "\(low)")
+        }
+        .onChange(of: low) { if high <= low { high = low + 1 } }
+        Stepper(value: $high, in: 2...50) {
+            LabeledContent("Reps to", value: "\(high)")
+        }
+        .onChange(of: high) { if low >= high { low = high - 1 } }
+    }
+}
+
+/// Change an exercise's rep range; applies to the sets not yet done.
+struct RepRangeEditor: View {
+    let name: String
+    let low: Int
+    let high: Int
+    let onSave: (Int, Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var newLow = 8
+    @State private var newHigh = 12
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    RepRangeFields(low: $newLow, high: $newHigh)
+                } footer: {
+                    Text("Applies to the sets you haven't done yet. When every set reaches the top, Forge starts you heavier next time.")
+                }
+                if let target = MovementReps.target(for: name) {
+                    let top = Progression.top(forTarget: target)
+                    if target != newLow || top != newHigh {
+                        Section {
+                            Button("Use the usual \(target)–\(top) for this movement") {
+                                newLow = target
+                                newHigh = top
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Rep Range")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(newLow, newHigh)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                newLow = low
+                newHigh = high
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 

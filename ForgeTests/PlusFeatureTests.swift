@@ -177,3 +177,32 @@ struct MovementRepsTests {
         #expect(reps(swapped, "Dumbbell Curls") == reps(plain, "Pull Ups"))
     }
 }
+
+struct CustomRangeTests {
+    @Test func aChosenRangeSetsTheTop() {
+        let exercise = Exercise(exerciseIndex: 0, name: "Cable Woodchop", sets: SetScheme.straight(3, reps: 10))
+        Progression.setRange(6, 10, on: exercise)
+        let set = exercise.orderedSets[0]
+        #expect(set.isAmrap && set.amrapTargetReps == 6 && set.repRangeTop == 10)
+        #expect(Progression.rangeText(of: set) == "6–10")
+        for s in exercise.sets { s.reps = 10; s.completionStatus = .completedSuccessfully }
+        #expect(Progression.earnedIncrease(exercise.sets))
+    }
+
+    @Test func theUsualRangeIsNotStored() {
+        let exercise = Exercise(exerciseIndex: 0, name: "Curl", sets: SetScheme.straight(2, reps: 10))
+        Progression.setRange(12, 20, on: exercise)
+        #expect(exercise.sets.allSatisfy { $0.repRangeTop == nil })
+        MovementReps.retarget(exercise, to: "Dumbbell Row")
+        #expect(exercise.sets.allSatisfy { $0.amrapTargetReps == 8 && $0.repRangeTop == nil })
+    }
+}
+
+struct SwapOptionTests {
+    @Test func bulgarianSplitSquatIsOfferedForLowerBodyLifts() {
+        for lift in ["Dumbbell Reverse Lunge", "Walking Lunges", "Goblet Squat", "Back Squat", "Leg Press"] {
+            #expect(ExerciseSwaps.alternatives(for: lift).contains("Bulgarian Split Squat"), "\(lift)")
+        }
+        #expect(!ExerciseSwaps.alternatives(for: "Bulgarian Split Squat").contains { PersonalBests.key($0) == "bulgariansplitsquat" })
+    }
+}

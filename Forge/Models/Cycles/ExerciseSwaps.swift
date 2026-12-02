@@ -86,13 +86,13 @@ enum ExerciseSwaps {
         case name.contains("front squat"):
             options = ["Back Squat", "Safety Bar Squat", "Goblet Squat", "Hack Squat"]
         case name.contains("split squat") || name.contains("lunge"):
-            options = ["Bulgarian Split Squats", "Walking Lunges", "Reverse Lunges", "Step-ups", "Split Squat"]
+            options = ["Bulgarian Split Squat", "Dumbbell Split Squat", "Walking Lunges", "Reverse Lunges", "Step-ups", "Goblet Squat"]
         case name.contains("squat"):
-            options = ["Front Squat", "Safety Bar Squat", "High Bar Squat", "Low Bar Squat", "Box Squat", "Pause Squat", "Hack Squat", "Leg Press"]
+            options = ["Front Squat", "Safety Bar Squat", "High Bar Squat", "Low Bar Squat", "Box Squat", "Pause Squat", "Hack Squat", "Leg Press", "Goblet Squat", "Bulgarian Split Squat"]
         case name.contains("sumo"):
             options = ["Deadlift", "Trap Bar Deadlift", "Romanian Deadlift"]
         case name.contains("rdl") || name.contains("romanian") || name.contains("stiff"):
-            options = ["Romanian Deadlift", "Stiff-Leg Deadlift", "Good Mornings", "Dumbbell RDL", "Back Extensions"]
+            options = ["Romanian Deadlift", "Stiff-Leg Deadlift", "Good Mornings", "Dumbbell RDL", "Single-Leg Dumbbell RDL", "Back Extensions"]
         case name.contains("deadlift"):
             options = ["Sumo Deadlift", "Trap Bar Deadlift", "Deficit Deadlift", "Block Pull", "Romanian Deadlift"]
         case name.contains("incline"):
@@ -110,7 +110,7 @@ enum ExerciseSwaps {
         case name.contains("curl") && !name.contains("leg") && !name.contains("hamstring"):
             options = ["Barbell Curls", "EZ Bar Curls", "Dumbbell Curls", "Hammer Curls", "Incline Curls", "Cable Curls", "Preacher Curls"]
         case name.contains("hip thrust") || name.contains("glute"):
-            options = ["Hip Thrust", "Glute Bridge", "Bulgarian Split Squats", "Cable Glute Kickback", "Hip Abduction"]
+            options = ["Hip Thrust", "Glute Bridge", "Bulgarian Split Squat", "Cable Glute Kickback", "Hip Abduction"]
         case name.contains("leg curl") || name.contains("hamstring"):
             options = ["Leg Curls", "Seated Leg Curls", "Nordic Curls", "Glute-Ham Raises", "Romanian Deadlift"]
         case name.contains("tricep") || name.contains("push down") || name.contains("pushdown") || name.contains("skull") || name == "dips":
@@ -122,7 +122,7 @@ enum ExerciseSwaps {
         case name.contains("calf"):
             options = ["Calf Raises", "Seated Calf Raises", "Leg Press Calf Raises", "Single-Leg Calf Raises"]
         case name.contains("leg press") || name.contains("leg extension"):
-            options = ["Leg Press", "Hack Squat", "Leg Extensions", "Goblet Squat"]
+            options = ["Leg Press", "Hack Squat", "Leg Extensions", "Goblet Squat", "Bulgarian Split Squat"]
         case name.contains("abs") || name.contains("plank") || name.contains("raise") || name.contains("crunch"):
             options = ["Hanging Leg Raises", "Hanging Knee Raises", "Ab Wheel", "Cable Crunches", "Plank"]
         case name.contains("shrug"):
@@ -130,6 +130,7 @@ enum ExerciseSwaps {
         default:
             options = []
         }
-        return options.filter { $0.caseInsensitiveCompare(lift) != .orderedSame }
+        // "Pull-ups" and "Pull-up" are the same lift; don't offer what it already is.
+        return options.filter { PersonalBests.key($0) != PersonalBests.key(lift) }
     }
 }

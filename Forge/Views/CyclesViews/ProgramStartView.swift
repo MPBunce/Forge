@@ -142,18 +142,24 @@ struct ExerciseSwapPicker: View {
     let lift: String
     @Binding var choice: String
     var note: String? = nil
+    /// Mid-cycle, the program's own lift for this slot when it's been swapped, so it can be picked again.
+    var programLift: String? = nil
+
+    private var original: String { programLift ?? lift }
     @Environment(\.dismiss) private var dismiss
     @State private var custom = ""
 
     var body: some View {
         List {
             Section {
-                row(lift, detail: "As written in the program")
+                row(original, detail: "As written in the program")
+                if original != lift { row(lift, detail: "Now") }
             } footer: {
                 if let note { Text(note) }
             }
 
             let options = ExerciseSwaps.alternatives(for: lift)
+                .filter { PersonalBests.key($0) != PersonalBests.key(original) }
             if !options.isEmpty {
                 Section("Variations") {
                     ForEach(options, id: \.self) { row($0) }
@@ -175,7 +181,7 @@ struct ExerciseSwapPicker: View {
         .navigationTitle("Swap \(lift)")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            let isOffered = choice == lift || ExerciseSwaps.alternatives(for: lift).contains(choice)
+            let isOffered = choice == lift || choice == original || ExerciseSwaps.alternatives(for: lift).contains(choice)
             if !isOffered { custom = choice }
         }
     }

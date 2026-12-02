@@ -29,6 +29,25 @@ enum Progression {
         "\(target)–\(top(forTarget: target))"
     }
 
+    /// A set's top: the one the user chose, or the usual top for its target.
+    static func top(of set: ExerciseSet) -> Int {
+        set.repRangeTop ?? top(forTarget: set.amrapTargetReps ?? 0)
+    }
+
+    static func rangeText(of set: ExerciseSet) -> String {
+        "\(set.amrapTargetReps ?? 0)–\(top(of: set))"
+    }
+
+    /// Sets every set not yet done to a range, e.g. 6–10. Straight sets become ranged.
+    static func setRange(_ low: Int, _ high: Int, on exercise: Exercise) {
+        for set in exercise.sets where set.completionStatus == .notStarted {
+            set.isAmrap = true
+            set.amrapTargetReps = low
+            set.reps = low
+            set.repRangeTop = high == top(forTarget: low) ? nil : high
+        }
+    }
+
     enum Mode {
         /// Rep-range programs: every set at the top of its range.
         case ranges
@@ -63,7 +82,7 @@ enum Progression {
         let ranged = sets.filter { $0.isAmrap && $0.amrapTargetReps != nil }
         guard !ranged.isEmpty else { return false }
         return ranged.allSatisfy { set in
-            set.completionStatus == .completedSuccessfully && (set.reps ?? 0) >= top(forTarget: set.amrapTargetReps ?? 0)
+            set.completionStatus == .completedSuccessfully && (set.reps ?? 0) >= top(of: set)
         }
     }
 }
@@ -161,6 +180,7 @@ enum MovementReps {
         for set in exercise.sets where set.isAmrap && set.amrapTargetReps != nil && set.completionStatus == .notStarted {
             set.amrapTargetReps = target
             set.reps = target
+            set.repRangeTop = nil
         }
     }
 }
