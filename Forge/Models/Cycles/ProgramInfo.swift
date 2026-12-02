@@ -33,7 +33,7 @@ extension ProgramType {
         switch self {
         case .greySkull: .beginner
         case .fiveThreeOneBasicProgram, .fiveThreeOneBBBProgram, .nSuns4Days, .nSuns5Days,
-             .nSuns6DaysSquat, .nSuns6DaysDeadlift: .strength
+             .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week: .strength
         case .upperLowerFourDay, .upperLowerFiveDay, .pushPullLegs, .arnoldProgram, .menzer: .muscle
         case .dumbbellUpperLower, .dumbbellFullBody: .dumbbells
         case .hybridUpperLower: .runners
@@ -50,6 +50,7 @@ extension ProgramType {
         case .arnoldProgram: "6 days a week · each muscle twice"
         case .menzer: "Every 4–7 days · one hard set"
         case .nSuns4Days: "4 days a week"
+        case .candito6Week: "3–5 days a week · 6 weeks"
         case .nSuns5Days: "5 days a week"
         case .nSuns6DaysSquat, .nSuns6DaysDeadlift: "6 days a week"
         case .pushPullLegs: "3 or 6 days a week"
@@ -74,6 +75,8 @@ extension ProgramType {
             "Arnold Schwarzenegger's classic split: chest and back, shoulders and arms, then legs, run twice through the week with Sunday off. High volume with lots of sets per muscle, so it suits lifters with some experience and time to recover."
         case .menzer:
             "Mike Mentzer's Heavy Duty: very few sets, each taken all the way to failure, with long rest between workouts. Train every 4 to 7 days and only add weight or reps when you've fully recovered."
+        case .candito6Week:
+            "Jonnie Candito's 6 Week Strength Program, for intermediate lifters. Upper and lower days, with every squat, bench and deadlift weight a percentage of your real 1RM (enter true maxes, not training maxes). Each week has its own job: muscular conditioning, hypertrophy, heavy sets of 4–6, triples and singles at 90–95%, then a single all-out set of 1–4 at 97.5% that sets your new maxes, and an optional deload. Five days a week to start, three by week 5. Week 2's MR10 squats are max reps, stopping at 10: on the second one, keep 10 back-off triples for 10 reps, 8 for 8–9, 5 for 7, and none below that. Rest 3–8 minutes on the big lifts, and add weight to the accessories gradually."
         case .nSuns4Days:
             "nSuns, a high-volume progression built on 5/3/1. Each day pairs a main lift with a secondary lift, with 8 or 9 sets each and an as-many-reps-as-you-can set that decides next week's training max. Four days: bench, squat, press and deadlift."
         case .nSuns5Days:

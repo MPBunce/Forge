@@ -86,6 +86,7 @@ enum ProgramType {
     case nSuns5Days
     case nSuns6DaysSquat
     case nSuns6DaysDeadlift
+    case candito6Week
 
     case pushPullLegs
     case upperLowerFourDay
@@ -124,6 +125,9 @@ enum ProgramType {
             return FiveThreeOneBasicProgram(benchTM: settings.bench, squatTM: settings.squat, deadliftTM: settings.deadlift, ohpTM: settings.press)
         case .greySkull:
             return GreyskullLPProgram()
+        case .candito6Week:
+            return Candito6WeekProgram(squat: settings.squat, bench: settings.bench, deadlift: settings.deadlift,
+                                       usesKilograms: settings.useKilograms)
         case .arnoldProgram:
             return ArnoldSplit()
 
@@ -172,6 +176,14 @@ extension Template {
                 description: "One all-out set per exercise, with lots of rest",
                 duration: "4 days",
                 programType: .menzer
+            ),
+
+            Template(
+                id: "candito6Week",
+                name: "Candito 6 Week",
+                description: "Six weeks of periodized squat, bench and deadlift",
+                duration: "6 weeks",
+                programType: .candito6Week
             ),
 
             // nSuns Programs

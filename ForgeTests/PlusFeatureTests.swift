@@ -212,3 +212,42 @@ struct SwapOptionTests {
         #expect(!ExerciseSwaps.alternatives(for: "Bulgarian Split Squat").contains { PersonalBests.key($0) == "bulgariansplitsquat" })
     }
 }
+
+struct CanditoTests {
+    let settings: UserSettings = {
+        let s = Settings.defaultSettings
+        s.squatMax = 300; s.benchPressMax = 200; s.deadliftMax = 400
+        return UserSettings(from: s)
+    }()
+    var template: Template { Template.loadTemplates().first { $0.programType == .candito6Week }! }
+
+    @Test func sixWeeksTaperingFromFiveDaysToThree() {
+        let days = template.createCycle(with: settings).trainingDays.sorted { $0.dayIndex < $1.dayIndex }
+        let perWeek = (1...6).map { w in days.filter { $0.dayName.hasPrefix("Week \(w) ") }.count }
+        #expect(perWeek == [5, 5, 4, 4, 3, 4])
+        #expect(days.first?.dayName == "Week 1 - Lower 1")
+    }
+
+    @Test func weightsArePercentagesOfTheMaxPlusPlateSteps() {
+        let days = template.createCycle(with: settings).trainingDays.sorted { $0.dayIndex < $1.dayIndex }
+        let squat = { (day: Int) in days[day].day.first { PersonalBests.key($0.name) == "squat" }!.orderedSets }
+        #expect(squat(0).map(\.weight) == Array(repeating: 240, count: 4))      // 80% of 300
+        #expect(squat(10).allSatisfy { $0.weight == 260 && $0.isAmrap })          // week 3: 85% + 5 lb, 4-6 reps
+        let mr10 = days[5].day[0]
+        #expect(mr10.name == "Squat (MR10)" && mr10.orderedSets[0].amrapTargetReps == 8)
+        #expect(days[5].day[1].orderedSets.allSatisfy { $0.weight == 245 && $0.reps == 3 })   // triples +5 lb
+        #expect(days[7].day[1].sets.count == 10)                                   // up to 10 back-off triples
+    }
+
+    @Test func weekFiveProjectsTheNextMax() {
+        let cycle = template.createCycle(with: settings)
+        let test = cycle.trainingDays.first { $0.dayName == "Week 5 - Lower 1" }!.day[0].orderedSets[0]
+        #expect(test.weight == 290)   // 97.5% of 300 = 292.5, rounded down to loadable plates
+        test.reps = 3
+        test.completionStatus = .completedSuccessfully
+        let s = TrainingMaxSuggestion.suggest(for: .squat, cycle: cycle, program: .candito6Week, step: 5, current: 300)
+        #expect(s.increase == 5)      // 290 × 1.06 = 307.4 → +5
+        let press = TrainingMaxSuggestion.suggest(for: .press, cycle: cycle, program: .candito6Week, step: 5, current: 135)
+        #expect(press.increase == 0)
+    }
+}

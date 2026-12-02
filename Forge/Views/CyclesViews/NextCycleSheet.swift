@@ -13,7 +13,7 @@ extension ProgramType {
     var usesTrainingMaxes: Bool {
         switch self {
         case .fiveThreeOneBasicProgram, .fiveThreeOneBBBProgram,
-             .nSuns4Days, .nSuns5Days, .nSuns6DaysSquat, .nSuns6DaysDeadlift: true
+             .nSuns4Days, .nSuns5Days, .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week: true
         default: false
         }
     }
@@ -45,7 +45,9 @@ enum TrainingMaxSuggestion {
         }
     }
 
-    static func suggest(for lift: NextCycleSheet.Lift, cycle: Cycles?, program: ProgramType, step: Double) -> Suggestion {
+    static func suggest(for lift: NextCycleSheet.Lift, cycle: Cycles?, program: ProgramType, step: Double,
+                        current: Double = 0) -> Suggestion {
+        if program == .candito6Week { return candito(for: lift, cycle: cycle, step: step, current: current) }
         let small = step
         let large = lift.isLower ? step * 2 : step
         let standard = Suggestion(increase: large, reason: "Standard increase")
@@ -72,6 +74,32 @@ enum TrainingMaxSuggestion {
             if reps < target { return Suggestion(increase: 0, reason: "\(done): missed, so hold") }
             return Suggestion(increase: large, reason: done)
         }
+    }
+}
+
+extension TrainingMaxSuggestion {
+    /// Candito's week 5 projection: the 1-4 rep set at 97.5% gives the new 1RM,
+    /// weight × 1.03 for 2 reps, × 1.06 for 3, × 1.09 for 4. A single keeps the max; a miss drops it 2.5%.
+    static func candito(for lift: NextCycleSheet.Lift, cycle: Cycles?, step: Double, current: Double) -> Suggestion {
+        if lift == .press { return Suggestion(increase: 0, reason: "Not used by Candito") }
+        let keys = keys(for: lift)
+        let test = cycle?.trainingDays
+            .filter { $0.dayName.hasPrefix("Week 5") }
+            .flatMap(\.day)
+            .filter { !$0.canAlterSets && keys.contains(PersonalBests.key($0.name)) }
+            .flatMap(\.sets)
+            .first { $0.isAmrap && $0.amrapTargetReps == 1 }
+        guard let test, test.completionStatus != .notStarted, let weight = test.weight, let reps = test.reps else {
+            return Suggestion(increase: 0, reason: "No week 5 test logged, so hold")
+        }
+        let at = "\(reps) at \(WeightConverter.format(weight))"
+        if reps < 1 || test.completionStatus == .failed {
+            return Suggestion(increase: -((current * 0.025) / step).rounded() * step, reason: "Missed the week 5 set: down 2.5%")
+        }
+        if reps == 1 { return Suggestion(increase: 0, reason: "\(at): hold") }
+        let projected = weight * (1 + 0.03 * Double(min(reps, 4) - 1))
+        let increase = ((projected - current) / step).rounded(.down) * step
+        return Suggestion(increase: increase, reason: "\(at) → \(WeightConverter.format(projected)) projected")
     }
 }
 
@@ -187,7 +215,8 @@ struct NextCycleSheet: View {
     private func load() {
         guard maxes.isEmpty else { return }
         for lift in Lift.allCases {
-            let suggestion = TrainingMaxSuggestion.suggest(for: lift, cycle: cycle, program: template.programType, step: step)
+            let suggestion = TrainingMaxSuggestion.suggest(for: lift, cycle: cycle, program: template.programType,
+                                                           step: step, current: current(lift))
             previous[lift] = current(lift)
             maxes[lift] = current(lift) + suggestion.increase
             reasons[lift] = suggestion.reason

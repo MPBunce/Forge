@@ -51,7 +51,7 @@ struct GuideTopic: Identifiable {
             ("Existing templates", "Templates and plans you've already made can always be started. Creating new ones and editing them needs Plus.")
         ]),
                 GuideTopic(id: "settings", title: "Settings & Weights", icon: "gear", sections: [
-            ("Training maxes", "Used to work out weights when you start a 5/3/1 or nSuns cycle. Changing them only affects new cycles."),
+            ("Training maxes", "Used to work out weights when you start a 5/3/1, nSuns or Candito cycle. Changing them only affects new cycles."),
             ("Units", "Choose lbs or kg. Each cycle keeps the unit it was created in, so switching doesn't change existing numbers."),
             ("Equipment", "Set your barbell and smallest plate. Calculated weights round down to two of your smallest plates (one per side) and never go below the empty bar."),
             ("Appearance", "Follow the system setting, or always use Light or Dark.")
