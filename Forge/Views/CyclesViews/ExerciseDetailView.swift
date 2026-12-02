@@ -209,7 +209,8 @@ struct ExerciseDetailView: View {
               let next = sets.first(where: { $0.completionStatus == .notStarted }) else { return nil }
         if next.isAmrap, let target = next.amrapTargetReps { return (target, Progression.top(of: next)) }
         // Straight sets in a range program: offer the movement's usual range to start from.
-        let target = MovementReps.target(for: exercise?.name ?? "") ?? (next.reps ?? 8)
+        if let usual = MovementReps.range(for: exercise?.name ?? "") { return usual }
+        let target = next.reps ?? 8
         return (target, Progression.top(forTarget: target))
     }
     private var usesRepRanges: Bool { Progression.usesRepRanges(cycle) }

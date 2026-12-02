@@ -28,9 +28,9 @@ final class DumbbellUpperLowerProgram: ProgramProtocol {
         )
     }
 
-    /// Main lifts 5–8 reps, accessories 12–20.
+    /// Dumbbell presses and rows 8–15, pull-ups 5–8, accessories 12–20.
     static let upper: [(String, Int)] = [
-        ("Dumbbell Bench Press", 5),
+        ("Dumbbell Bench Press", 8),
         ("Pull-up", 5),
         ("Dumbbell Fly", 12),
         ("Dumbbell Lateral Raise", 12),
@@ -38,12 +38,13 @@ final class DumbbellUpperLowerProgram: ProgramProtocol {
         ("Overhead Dumbbell Triceps Extension", 12),
     ]
 
-    /// Per leg, except the leg raises.
+    /// Per leg, except the leg raises: 8–15 for the single-leg lifts (balance and grip give out
+    /// before the legs at lower reps), 12–20 for calves.
     static let lower: [(String, Int)] = [
-        ("Bulgarian Split Squat", 5),
-        ("Single-Leg Dumbbell RDL", 5),
-        ("Dumbbell Reverse Lunge", 6),
-        ("Single-Leg Dumbbell Calf Raise", 6),
+        ("Bulgarian Split Squat", 8),
+        ("Single-Leg Dumbbell RDL", 8),
+        ("Dumbbell Reverse Lunge", 8),
+        ("Single-Leg Dumbbell Calf Raise", 12),
         ("Hanging Leg Raise", 8),
     ]
 

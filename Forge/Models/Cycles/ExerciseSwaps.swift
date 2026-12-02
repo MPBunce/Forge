@@ -41,8 +41,9 @@ enum ExerciseSwaps {
                 guard retarget else { continue }
                 let slot = program?.first { $0.dayIndex == day.dayIndex }?
                     .day.first { $0.exerciseIndex == exercise.exerciseIndex }
-                let programTarget = slot.flatMap { split($0.name).base == replacement ? $0.sets.first?.amrapTargetReps : nil }
-                MovementReps.retarget(exercise, to: replacement, programTarget: programTarget)
+                let programSet = slot.flatMap { split($0.name).base == replacement ? $0.sets.first : nil }
+                MovementReps.retarget(exercise, to: replacement,
+                                      programTarget: programSet?.amrapTargetReps, programTop: programSet?.repRangeTop)
             }
         }
     }

@@ -53,6 +53,7 @@ struct Template: Identifiable, Hashable {
         let trainingDays = program.generateDays(with: settings)
         // Rep-range programs give a swapped-in lift its own range (a split squat isn't done like a back squat).
         let usesRanges = !programType.usesTrainingMaxes && programType != .greySkull
+        if usesRanges { MovementReps.applyTops(to: trainingDays) }
         ExerciseSwaps.apply(swaps, to: trainingDays, retarget: usesRanges)
         
         // Programs return exact percentages of the training max; round them to loadable weights.

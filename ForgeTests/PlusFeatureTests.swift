@@ -138,7 +138,9 @@ struct MovementRepsTests {
         #expect(MovementReps.kind(of: "Dumbbell Split Squat") == .compound)
         #expect(MovementReps.kind(of: "Bulgarian Split Squat") == .compound)
         #expect(MovementReps.kind(of: "Romanian Deadlift") == .compound)
-        #expect(MovementReps.kind(of: "Pull-up") == .compound)
+        #expect(MovementReps.kind(of: "Pull-up") == .heavy)
+        #expect(MovementReps.range(for: "Dumbbell Bench Press")! == (8, 15))
+        #expect(MovementReps.range(for: "Back Squat")! == (5, 8))
         #expect(MovementReps.kind(of: "Dumbbell Lateral Raise") == .isolation)
         #expect(MovementReps.kind(of: "Leg Curl") == .isolation)
         #expect(MovementReps.kind(of: "Squat (BBB)") == .heavy)
@@ -151,7 +153,7 @@ struct MovementRepsTests {
         let day = TrainingDay(dayIndex: 0, dayName: "Lower", day: [Exercise(exerciseIndex: 0, name: "Squat", sets: [done, todo])])
         ExerciseSwaps.apply(["Squat": "Dumbbell Split Squat"], to: [day], retarget: true)
         #expect(day.day[0].name == "Dumbbell Split Squat")
-        #expect(todo.amrapTargetReps == 8 && todo.reps == 8)
+        #expect(todo.amrapTargetReps == 8 && todo.reps == 8 && todo.repRangeTop == 15)
         #expect(done.amrapTargetReps == 5)   // finished sets keep what was done
     }
 
@@ -159,13 +161,17 @@ struct MovementRepsTests {
         let settings = UserSettings(from: Settings.defaultSettings)
         let template = Template.loadTemplates().first { $0.programType == .dumbbellUpperLower }!
         let program = template.programType.createProgram(with: settings).generateDays(with: settings)
+        MovementReps.applyTops(to: program)
         let cycle = template.createCycle(with: settings)
+        let bss = cycle.trainingDays.flatMap(\.day).first { $0.name == "Bulgarian Split Squat" }!.sets.first!
+        #expect(Progression.rangeText(of: bss) == "8–15")
         let lower = cycle.trainingDays.filter { $0.day.contains { $0.name == "Bulgarian Split Squat" } }
-        ExerciseSwaps.apply(["Bulgarian Split Squat": "Walking Lunges"], to: lower, retarget: true, program: program)
-        let lunge = lower[0].day.first { $0.name == "Walking Lunges" }!
-        #expect(lunge.sets.first?.amrapTargetReps == 8)
-        ExerciseSwaps.apply(["Walking Lunges": "Bulgarian Split Squat"], to: lower, retarget: true, program: program)
-        #expect(lower[0].day.first { $0.name == "Bulgarian Split Squat" }?.sets.first?.amrapTargetReps == 5)
+        #expect(lower[0].day.first { $0.name == "Bulgarian Split Squat" }?.sets.first?.amrapTargetReps == 8)
+        ExerciseSwaps.apply(["Bulgarian Split Squat": "Back Squat"], to: lower, retarget: true, program: program)
+        let squat = lower[0].day.first { $0.name == "Back Squat" }!
+        #expect(squat.sets.first?.amrapTargetReps == 5)
+        ExerciseSwaps.apply(["Back Squat": "Bulgarian Split Squat"], to: lower, retarget: true, program: program)
+        #expect(lower[0].day.first { $0.name == "Bulgarian Split Squat" }?.sets.first?.amrapTargetReps == 8)
     }
 
     @Test func trainingMaxProgramsKeepTheirSets() {
@@ -194,7 +200,7 @@ struct CustomRangeTests {
         Progression.setRange(12, 20, on: exercise)
         #expect(exercise.sets.allSatisfy { $0.repRangeTop == nil })
         MovementReps.retarget(exercise, to: "Dumbbell Row")
-        #expect(exercise.sets.allSatisfy { $0.amrapTargetReps == 8 && $0.repRangeTop == nil })
+        #expect(exercise.sets.allSatisfy { $0.amrapTargetReps == 8 && $0.repRangeTop == 15 })
     }
 }
 

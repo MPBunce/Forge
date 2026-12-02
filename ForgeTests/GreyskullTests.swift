@@ -100,7 +100,7 @@ struct DumbbellUpperLowerTests {
         #expect(days[1].day.map(\.name) == days[3].day.map(\.name))
         // Two sets, both to failure, on everything.
         #expect(days.allSatisfy { $0.day.allSatisfy { $0.sets.count == 2 && $0.sets.allSatisfy(\.isAmrap) } })
-        #expect(days[0].day.first?.sets.first?.amrapTargetReps == 5)
+        #expect(days[0].day.first?.sets.first?.amrapTargetReps == 8)   // dumbbell press, 8–15
         #expect(days[0].day.last?.sets.first?.amrapTargetReps == 12)
     }
 

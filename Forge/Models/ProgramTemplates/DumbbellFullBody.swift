@@ -33,30 +33,30 @@ final class DumbbellFullBodyProgram: ProgramProtocol {
         // with four lower-body lifts.
         trainingDays = [
             Self.day(0, "Mon · A", [
-                ("Dumbbell Bench Press", 5),
+                ("Dumbbell Bench Press", 8),
                 ("Pull-up", 5),
                 ("Overhead Dumbbell Triceps Extension", 12),
                 ("Dumbbell Curl", 12),
-                ("Bulgarian Split Squat", 5),
-                ("Single-Leg Dumbbell Calf Raise", 6),
+                ("Bulgarian Split Squat", 8),
+                ("Single-Leg Dumbbell Calf Raise", 12),
                 ("Hanging Leg Raise", 8),
             ]),
             Self.day(1, "Wed · B", [
                 ("Dips", 5),
                 ("Pull-up", 5),
                 ("Dumbbell Lateral Raise", 12),
-                ("Single-Leg Dumbbell RDL", 5),
-                ("Dumbbell Reverse Lunge", 6),
-                ("Single-Leg Dumbbell Calf Raise", 6),
+                ("Single-Leg Dumbbell RDL", 8),
+                ("Dumbbell Reverse Lunge", 8),
+                ("Single-Leg Dumbbell Calf Raise", 12),
                 ("Hanging Leg Raise", 8),
             ]),
             Self.day(2, "Fri · C", [
-                ("Dumbbell Bench Press", 5),
-                ("One-Arm Dumbbell Row", 5),
+                ("Dumbbell Bench Press", 8),
+                ("One-Arm Dumbbell Row", 8),
                 ("Overhead Dumbbell Triceps Extension", 12),
                 ("Dumbbell Curl", 12),
-                ("Bulgarian Split Squat", 5),
-                ("Single-Leg Dumbbell RDL", 5),
+                ("Bulgarian Split Squat", 8),
+                ("Single-Leg Dumbbell RDL", 8),
             ]),
         ]
     }

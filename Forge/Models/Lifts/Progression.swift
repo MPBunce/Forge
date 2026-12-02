@@ -137,7 +137,8 @@ enum ExerciseNotes {
 }
 
 /// Suggested reps by movement, so a swap in a rep-range program brings its own range:
-/// heavy barbell lifts 5–8, other compound lifts 8–12, isolation work 12–20.
+/// barbell lifts and weighted pull-ups/dips 5–8, dumbbell and other compound lifts 8–15,
+/// isolation work 12–20.
 enum MovementReps {
     enum Kind: Equatable { case heavy, compound, isolation }
 
@@ -155,6 +156,10 @@ enum MovementReps {
                       "pendlay", "push press"), !has("romanian", "rdl", "hack") {
             return .heavy
         }
+        // Pull-ups, chin-ups and dips are hard to do 15 of; treat them like the heavy lifts.
+        if has("pull-up", "pull up", "pullup", "chin-up", "chin up", "chinup", " dip") {
+            return .heavy
+        }
         if has("press", "row", "squat", "lunge", "split", "step-up", "step up", "pull-up", "pull up", "pullup",
                "chin-up", "chin up", "chinup", "dip", "push-up", "push up", "pushup", "pulldown", "pull down",
                "deadlift", "rdl", "thrust", "bridge", "good morning", "inverted row") {
@@ -163,24 +168,45 @@ enum MovementReps {
         return nil
     }
 
-    /// The bottom of the movement's range, or nil when Forge doesn't recognise it.
-    static func target(for name: String) -> Int? {
+    /// The movement's usual range, or nil when Forge doesn't recognise it.
+    static func range(for name: String) -> (low: Int, high: Int)? {
         switch kind(of: name) {
-        case .heavy: 5
-        case .compound: 8
-        case .isolation: 12
+        case .heavy: (5, 8)
+        case .compound: (8, 15)
+        case .isolation: (12, 20)
         case nil: nil
         }
     }
 
-    /// Points the sets not yet done at a new target: the program's own number when it's the
-    /// program's lift (swapping back), otherwise the movement's suggestion.
-    static func retarget(_ exercise: Exercise, to name: String, programTarget: Int? = nil) {
-        guard let target = programTarget ?? Self.target(for: name) else { return }
+    /// The bottom of the movement's range.
+    static func target(for name: String) -> Int? { range(for: name)?.low }
+
+    /// Points the sets not yet done at a new range: the program's own when it's the program's
+    /// lift (swapping back), otherwise the movement's suggestion.
+    static func retarget(_ exercise: Exercise, to name: String, programTarget: Int? = nil, programTop: Int? = nil) {
+        let range: (low: Int, high: Int)
+        if let programTarget {
+            range = (programTarget, programTop ?? Progression.top(forTarget: programTarget))
+        } else if let suggested = Self.range(for: name) {
+            range = suggested
+        } else {
+            return
+        }
         for set in exercise.sets where set.isAmrap && set.amrapTargetReps != nil && set.completionStatus == .notStarted {
-            set.amrapTargetReps = target
-            set.reps = target
-            set.repRangeTop = nil
+            set.amrapTargetReps = range.low
+            set.reps = range.low
+            set.repRangeTop = range.high == Progression.top(forTarget: range.low) ? nil : range.high
+        }
+    }
+
+    /// Gives a program's sets the movement's top when the program's target matches it,
+    /// e.g. a dumbbell press written at 8 reps runs 8–15. Other targets keep the usual top.
+    static func applyTops(to days: [TrainingDay]) {
+        for exercise in days.flatMap(\.day) {
+            guard let range = range(for: exercise.name) else { continue }
+            for set in exercise.sets where set.isAmrap && set.amrapTargetReps == range.low {
+                set.repRangeTop = range.high == Progression.top(forTarget: range.low) ? nil : range.high
+            }
         }
     }
 }

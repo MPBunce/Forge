@@ -322,7 +322,9 @@ struct CyclesDetailView: View {
         let ranges = Progression.usesRepRanges(cycle)
         let program: [TrainingDay]? = ranges ? Template.named(cycle.template).map {
             let settings = UserSettings(from: Settings.defaultSettings)
-            return $0.programType.createProgram(with: settings).generateDays(with: settings)
+            let days = $0.programType.createProgram(with: settings).generateDays(with: settings)
+            MovementReps.applyTops(to: days)
+            return days
         } : nil
         for day in cycle.trainingDays where day.completedDate == nil || day.dayIndex == validSelectedDayIndex {
             ExerciseSwaps.apply([lift: name], to: [day], retarget: ranges, program: program)
@@ -412,9 +414,9 @@ private struct AddExerciseView: View {
 
     /// Fills in the movement's usual range until the user picks their own.
     private func suggest() {
-        guard ranges, !rangeEdited, let target = MovementReps.target(for: trimmed) else { return }
-        low = target
-        high = Progression.top(forTarget: target)
+        guard ranges, !rangeEdited, let range = MovementReps.range(for: trimmed) else { return }
+        low = range.low
+        high = range.high
         // Setting these fired onChange; this was a suggestion, not the user's choice.
         DispatchQueue.main.async { rangeEdited = false }
     }
@@ -455,8 +457,8 @@ struct RepRangeEditor: View {
                 } footer: {
                     Text("Applies to the sets you haven't done yet. When every set reaches the top, Forge starts you heavier next time.")
                 }
-                if let target = MovementReps.target(for: name) {
-                    let top = Progression.top(forTarget: target)
+                if let usual = MovementReps.range(for: name) {
+                    let target = usual.low, top = usual.high
                     if target != newLow || top != newHigh {
                         Section {
                             Button("Use the usual \(target)–\(top) for this movement") {
