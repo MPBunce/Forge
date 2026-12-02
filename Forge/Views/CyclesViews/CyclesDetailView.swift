@@ -304,8 +304,14 @@ struct CyclesDetailView: View {
         let lift = ExerciseSwaps.split(exercise.name).base
         let name = replacement.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, name != lift else { return }
+        // Rep-range programs suggest the new movement's own range; swapping back restores the program's.
+        let ranges = Progression.usesRepRanges(cycle)
+        let program: [TrainingDay]? = ranges ? Template.named(cycle.template).map {
+            let settings = UserSettings(from: Settings.defaultSettings)
+            return $0.programType.createProgram(with: settings).generateDays(with: settings)
+        } : nil
         for day in cycle.trainingDays where day.completedDate == nil || day.dayIndex == validSelectedDayIndex {
-            ExerciseSwaps.apply([lift: name], to: [day])
+            ExerciseSwaps.apply([lift: name], to: [day], retarget: ranges, program: program)
         }
         try? context.save()
         swapping = nil

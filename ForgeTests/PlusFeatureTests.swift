@@ -130,3 +130,50 @@ struct TrainingMaxSuggestionTests {
         #expect(!Progression.earnedIncrease([done, failed], mode: .straight))
     }
 }
+
+struct MovementRepsTests {
+    @Test func movementsGetTheirOwnRange() {
+        #expect(MovementReps.kind(of: "Squat") == .heavy)
+        #expect(MovementReps.kind(of: "Barbell Bench Press") == .heavy)
+        #expect(MovementReps.kind(of: "Dumbbell Split Squat") == .compound)
+        #expect(MovementReps.kind(of: "Bulgarian Split Squat") == .compound)
+        #expect(MovementReps.kind(of: "Romanian Deadlift") == .compound)
+        #expect(MovementReps.kind(of: "Pull-up") == .compound)
+        #expect(MovementReps.kind(of: "Dumbbell Lateral Raise") == .isolation)
+        #expect(MovementReps.kind(of: "Leg Curl") == .isolation)
+        #expect(MovementReps.kind(of: "Squat (BBB)") == .heavy)
+        #expect(MovementReps.kind(of: "Juggling") == nil)
+    }
+
+    @Test func swappingInARangeProgramRetargetsUndoneSets() {
+        let done = ExerciseSet(setIndex: 0, weight: 50, reps: 6, isAmrap: true, amrapTargetReps: 5, completionStatus: .completedSuccessfully)
+        let todo = ExerciseSet(setIndex: 1, reps: 5, isAmrap: true, amrapTargetReps: 5)
+        let day = TrainingDay(dayIndex: 0, dayName: "Lower", day: [Exercise(exerciseIndex: 0, name: "Squat", sets: [done, todo])])
+        ExerciseSwaps.apply(["Squat": "Dumbbell Split Squat"], to: [day], retarget: true)
+        #expect(day.day[0].name == "Dumbbell Split Squat")
+        #expect(todo.amrapTargetReps == 8 && todo.reps == 8)
+        #expect(done.amrapTargetReps == 5)   // finished sets keep what was done
+    }
+
+    @Test func swappingBackRestoresTheProgramsNumbers() {
+        let settings = UserSettings(from: Settings.defaultSettings)
+        let template = Template.loadTemplates().first { $0.programType == .dumbbellUpperLower }!
+        let program = template.programType.createProgram(with: settings).generateDays(with: settings)
+        let cycle = template.createCycle(with: settings)
+        let lower = cycle.trainingDays.filter { $0.day.contains { $0.name == "Bulgarian Split Squat" } }
+        ExerciseSwaps.apply(["Bulgarian Split Squat": "Walking Lunges"], to: lower, retarget: true, program: program)
+        let lunge = lower[0].day.first { $0.name == "Walking Lunges" }!
+        #expect(lunge.sets.first?.amrapTargetReps == 8)
+        ExerciseSwaps.apply(["Walking Lunges": "Bulgarian Split Squat"], to: lower, retarget: true, program: program)
+        #expect(lower[0].day.first { $0.name == "Bulgarian Split Squat" }?.sets.first?.amrapTargetReps == 5)
+    }
+
+    @Test func trainingMaxProgramsKeepTheirSets() {
+        let settings = UserSettings(from: Settings.defaultSettings)
+        let template = Template.loadTemplates().first { $0.programType == .fiveThreeOneBasicProgram }!
+        let plain = template.createCycle(with: settings)
+        let swapped = template.createCycle(with: settings, swaps: ["Pull Ups": "Dumbbell Curls"])
+        let reps = { (c: Cycles, n: String) in c.trainingDays.flatMap(\.day).first { $0.name == n }?.sets.map(\.reps) }
+        #expect(reps(swapped, "Dumbbell Curls") == reps(plain, "Pull Ups"))
+    }
+}

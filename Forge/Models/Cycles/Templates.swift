@@ -51,7 +51,9 @@ struct Template: Identifiable, Hashable {
     func createCycle(with settings: UserSettings, startDate: Date = Date(), swaps: [String: String] = [:]) -> Cycles {
         let program = programType.createProgram(with: settings)
         let trainingDays = program.generateDays(with: settings)
-        ExerciseSwaps.apply(swaps, to: trainingDays)
+        // Rep-range programs give a swapped-in lift its own range (a split squat isn't done like a back squat).
+        let usesRanges = !programType.usesTrainingMaxes && programType != .greySkull
+        ExerciseSwaps.apply(swaps, to: trainingDays, retarget: usesRanges)
         
         // Programs return exact percentages of the training max; round them to loadable weights.
         for set in trainingDays.flatMap({ $0.day }).flatMap({ $0.sets }) {

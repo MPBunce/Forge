@@ -28,12 +28,21 @@ enum ExerciseSwaps {
     }
 
     /// Renames swapped lifts on every day, keeping any program suffix.
-    static func apply(_ swaps: [String: String], to days: [TrainingDay]) {
+    /// With `retarget`, sets not yet done take the new movement's rep target (rep-range programs);
+    /// `program` is a fresh copy of the program, so swapping back restores its own numbers.
+    static func apply(_ swaps: [String: String], to days: [TrainingDay],
+                      retarget: Bool = false, program: [TrainingDay]? = nil) {
         guard !swaps.isEmpty else { return }
-        for exercise in days.flatMap(\.day) {
-            let (base, suffix) = split(exercise.name)
-            if let replacement = swaps[base], !replacement.isEmpty {
+        for day in days {
+            for exercise in day.day {
+                let (base, suffix) = split(exercise.name)
+                guard let replacement = swaps[base], !replacement.isEmpty else { continue }
                 exercise.name = replacement + suffix
+                guard retarget else { continue }
+                let slot = program?.first { $0.dayIndex == day.dayIndex }?
+                    .day.first { $0.exerciseIndex == exercise.exerciseIndex }
+                let programTarget = slot.flatMap { split($0.name).base == replacement ? $0.sets.first?.amrapTargetReps : nil }
+                MovementReps.retarget(exercise, to: replacement, programTarget: programTarget)
             }
         }
     }

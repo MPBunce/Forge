@@ -116,3 +116,51 @@ enum ExerciseNotes {
         UserDefaults.standard.set(all, forKey: key)
     }
 }
+
+/// Suggested reps by movement, so a swap in a rep-range program brings its own range:
+/// heavy barbell lifts 5–8, other compound lifts 8–12, isolation work 12–20.
+enum MovementReps {
+    enum Kind: Equatable { case heavy, compound, isolation }
+
+    static func kind(of name: String) -> Kind? {
+        let n = " " + ExerciseSwaps.split(name).base.lowercased() + " "
+        func has(_ words: String...) -> Bool { words.contains { n.contains($0) } }
+
+        if has("curl", "raise", " fly", "flye", "extension", "pushdown", "push down", "kickback", "shrug",
+               "face pull", "pullover", "crunch", "plank", "calf", "wrist", "pec deck", "ab wheel", "rollout") {
+            return .isolation
+        }
+        let free = has("dumbbell", " db ", "kettlebell", "goblet", "single-leg", "single leg", "one-arm", "one arm",
+                       "split", "lunge", "step-up", "step up", "machine", "cable", "smith", "landmine")
+        if !free, has("squat", "deadlift", "bench press", "overhead press", "military press", "barbell row",
+                      "pendlay", "push press"), !has("romanian", "rdl", "hack") {
+            return .heavy
+        }
+        if has("press", "row", "squat", "lunge", "split", "step-up", "step up", "pull-up", "pull up", "pullup",
+               "chin-up", "chin up", "chinup", "dip", "push-up", "push up", "pushup", "pulldown", "pull down",
+               "deadlift", "rdl", "thrust", "bridge", "good morning", "inverted row") {
+            return .compound
+        }
+        return nil
+    }
+
+    /// The bottom of the movement's range, or nil when Forge doesn't recognise it.
+    static func target(for name: String) -> Int? {
+        switch kind(of: name) {
+        case .heavy: 5
+        case .compound: 8
+        case .isolation: 12
+        case nil: nil
+        }
+    }
+
+    /// Points the sets not yet done at a new target: the program's own number when it's the
+    /// program's lift (swapping back), otherwise the movement's suggestion.
+    static func retarget(_ exercise: Exercise, to name: String, programTarget: Int? = nil) {
+        guard let target = programTarget ?? Self.target(for: name) else { return }
+        for set in exercise.sets where set.isAmrap && set.amrapTargetReps != nil && set.completionStatus == .notStarted {
+            set.amrapTargetReps = target
+            set.reps = target
+        }
+    }
+}
