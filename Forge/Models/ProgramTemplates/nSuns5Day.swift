@@ -15,393 +15,115 @@ class nSunsFiveDayProgram: ProgramProtocol {
     var squatTM: Double
     var deadliftTM: Double
     var ohpTM: Double
-    
+
     func copyTrainingDays() -> [TrainingDay] {
         return trainingDays.map { $0.copy() }
     }
-    
+
     init(benchTM: Double, squatTM: Double, deadliftTM: Double, ohpTM: Double) {
         self.benchTM = benchTM
         self.squatTM = squatTM
         self.deadliftTM = deadliftTM
         self.ohpTM = ohpTM
-        
-        self.trainingDays = [
-            // Monday: Bench + OHP
-            TrainingDay(
-                dayIndex: 0,
-                dayName: "Bench + OHP",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createMondayBenchSets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createMondayOHPSets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Chin Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Tricep Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Tuesday: Squat + Sumo Deadlift
-            TrainingDay(
-                dayIndex: 1,
-                dayName: "Squat + Sumo Deadlift",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Squat",
-                        canAlterSets: false,
-                        sets: createTuesdaySquatSets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Sumo Deadlift",
-                        canAlterSets: false,
-                        sets: createTuesdaySumoSets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Wednesday: OHP + Incline Bench
-            TrainingDay(
-                dayIndex: 2,
-                dayName: "OHP + Incline Bench",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createWednesdayOHPSets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Incline Bench Press",
-                        canAlterSets: false,
-                        sets: createWednesdayInclineSets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Rear Delt Flys",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Dumbbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Thursday: Deadlift + Front Squat
-            TrainingDay(
-                dayIndex: 3,
-                dayName: "Deadlift + Front Squat",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Deadlift",
-                        canAlterSets: false,
-                        sets: createThursdayDeadliftSets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Front Squat",
-                        canAlterSets: false,
-                        sets: createThursdayFrontSquatSets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Friday: Bench + Close Grip Bench
-            TrainingDay(
-                dayIndex: 4,
-                dayName: "Bench + Close Grip Bench",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createFridayBenchSets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Close Grip Bench Press",
-                        canAlterSets: false,
-                        sets: createFridayCloseBenchSets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Chin Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Tricep Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                ],
-                completedDate: nil
-            )
+        self.trainingDays = Self.days(bench: benchTM, squat: squatTM, deadlift: deadliftTM, ohp: ohpTM)
+    }
+
+    private static func days(bench: Double, squat: Double, deadlift: Double, ohp: Double) -> [TrainingDay] {
+        [
+            TrainingDay.template(0, "Bench + OHP", [
+                .lift("Bench Press", mondayBench(bench)),
+                .lift("Overhead Press", mondayOHP(ohp)),
+                .accessory("Chin Ups", 3, reps: 8),
+                .accessory("Barbell Curls", 3, reps: 12),
+                .accessory("Tricep Push Downs", 3, reps: 12),
+            ]),
+            TrainingDay.template(1, "Squat + Sumo Deadlift", [
+                .lift("Squat", tuesdaySquat(squat)),
+                .lift("Sumo Deadlift", tuesdaySumo(deadlift)),
+                .accessory("Dumbbell Row", 3, reps: 8),
+                .accessory("Abs", 3, reps: 15),
+            ]),
+            TrainingDay.template(2, "OHP + Incline Bench", [
+                .lift("Overhead Press", wednesdayOHP(ohp)),
+                .lift("Incline Bench Press", wednesdayIncline(bench)),
+                .accessory("Rear Delt Flys", 3, reps: 15),
+                .accessory("Dumbbell Curls", 3, reps: 12),
+            ]),
+            TrainingDay.template(3, "Deadlift + Front Squat", [
+                .lift("Deadlift", thursdayDeadlift(deadlift)),
+                .lift("Front Squat", thursdayFrontSquat(squat)),
+                .accessory("Dumbbell Row", 3, reps: 8),
+                .accessory("Abs", 3, reps: 15),
+            ]),
+            TrainingDay.template(4, "Bench + Close Grip Bench", [
+                .lift("Bench Press", fridayBench(bench)),
+                .lift("Close Grip Bench Press", fridayCloseBench(bench)),
+                .accessory("Chin Ups", 3, reps: 8),
+                .accessory("Tricep Push Downs", 3, reps: 12),
+                .accessory("Barbell Curls", 3, reps: 12),
+            ]),
         ]
     }
-}
 
-// MARK: - Monday Sets (Bench + OHP)
+    // MARK: - Main lift sets (percent of training max x reps; + marks as-many-reps-as-possible)
 
-private func createMondayBenchSets(tm: Double) -> [ExerciseSet] {
     // 55x8, 65x6, 75x4, 75x4, 75x4, 70x5, 65x6, 60x7, 55x8+
-    let percentages = [0.55, 0.65, 0.75, 0.75, 0.75, 0.70, 0.65, 0.60, 0.55]
-    let reps = [8, 6, 4, 4, 4, 5, 6, 7, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 8) // Last set is AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+    private static func mondayBench(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.55, 0.65, 0.75, 0.75, 0.75, 0.70, 0.65, 0.60, 0.55],
+                          reps: [8, 6, 4, 4, 4, 5, 6, 7, 8], amrap: [8])
     }
-}
 
-private func createMondayOHPSets(tm: Double) -> [ExerciseSet] {
     // 45x6, 55x5, 65x3, 65x5, 65x7, 65x4, 65x6, 65x8
-    let percentages = [0.45, 0.55, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65]
-    let reps = [6, 5, 3, 5, 7, 4, 6, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
+    private static func mondayOHP(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.45, 0.55, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65],
+                          reps: [6, 5, 3, 5, 7, 4, 6, 8])
     }
-}
 
-// MARK: - Tuesday Sets (Squat + Sumo Deadlift)
-
-private func createTuesdaySquatSets(tm: Double) -> [ExerciseSet] {
     // 75x5, 85x3, 95x1+, 90x3, 85x3, 80x3, 75x5, 70x5, 65x5+
-    let percentages = [0.75, 0.85, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65]
-    let reps = [5, 3, 1, 3, 3, 3, 5, 5, 5]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2 || index == 8) // 1+ and 5+ sets are AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+    private static func tuesdaySquat(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.75, 0.85, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65],
+                          reps: [5, 3, 1, 3, 3, 3, 5, 5, 5], amrap: [2, 8])
     }
-}
 
-private func createTuesdaySumoSets(tm: Double) -> [ExerciseSet] {
     // 50x5, 60x5, 70x3, 70x5, 70x7, 70x4, 70x6, 70x8
-    let percentages = [0.50, 0.60, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70]
-    let reps = [5, 5, 3, 5, 7, 4, 6, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
+    private static func tuesdaySumo(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.50, 0.60, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70],
+                          reps: [5, 5, 3, 5, 7, 4, 6, 8])
     }
-}
 
-// MARK: - Wednesday Sets (OHP + Incline Bench)
-
-private func createWednesdayOHPSets(tm: Double) -> [ExerciseSet] {
     // 70x5, 80x3, 90x1+, 85x3, 80x3, 75x3, 70x5, 65x5, 60x5+
-    let percentages = [0.70, 0.80, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]
-    let reps = [5, 3, 1, 3, 3, 3, 5, 5, 5]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2 || index == 8) // 1+ and 5+ sets are AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+    private static func wednesdayOHP(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.70, 0.80, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60],
+                          reps: [5, 3, 1, 3, 3, 3, 5, 5, 5], amrap: [2, 8])
     }
-}
 
-private func createWednesdayInclineSets(tm: Double) -> [ExerciseSet] {
     // 40x6, 50x5, 60x3, 60x5, 60x7, 60x4, 60x6, 60x8
-    let percentages = [0.40, 0.50, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60]
-    let reps = [6, 5, 3, 5, 7, 4, 6, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
+    private static func wednesdayIncline(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.40, 0.50, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60],
+                          reps: [6, 5, 3, 5, 7, 4, 6, 8])
     }
-}
 
-// MARK: - Thursday Sets (Deadlift + Front Squat)
-
-private func createThursdayDeadliftSets(tm: Double) -> [ExerciseSet] {
     // 75x5, 85x3, 95x1+, 90x3, 85x3, 80x3, 75x3, 70x3, 65x3+
-    let percentages = [0.75, 0.85, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65]
-    let reps = [5, 3, 1, 3, 3, 3, 3, 3, 3]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2 || index == 8) // 1+ and 3+ sets are AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+    private static func thursdayDeadlift(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.75, 0.85, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65],
+                          reps: [5, 3, 1, 3, 3, 3, 3, 3, 3], amrap: [2, 8])
     }
-}
 
-private func createThursdayFrontSquatSets(tm: Double) -> [ExerciseSet] {
     // 35x5, 45x5, 55x3, 55x5, 55x7, 55x4, 55x6, 55x8
-    let percentages = [0.35, 0.45, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
-    let reps = [5, 5, 3, 5, 7, 4, 6, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
+    private static func thursdayFrontSquat(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.35, 0.45, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55],
+                          reps: [5, 5, 3, 5, 7, 4, 6, 8])
     }
-}
 
-// MARK: - Friday Sets (Bench + Close Grip Bench)
-
-private func createFridayBenchSets(tm: Double) -> [ExerciseSet] {
     // 65x5, 75x3, 85x1+, 80x3, 75x5, 70x3, 65x5, 60x3, 55x5+
-    let percentages = [0.65, 0.75, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55]
-    let reps = [5, 3, 1, 3, 5, 3, 5, 3, 5]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2 || index == 8) // 1+ and 5+ sets are AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+    private static func fridayBench(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.65, 0.75, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55],
+                          reps: [5, 3, 1, 3, 5, 3, 5, 3, 5], amrap: [2, 8])
     }
-}
 
-private func createFridayCloseBenchSets(tm: Double) -> [ExerciseSet] {
     // 40x6, 50x5, 60x3, 60x5, 60x7, 60x4, 60x6, 60x8
-    let percentages = [0.40, 0.50, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60]
-    let reps = [6, 5, 3, 5, 7, 4, 6, 8]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
+    private static func fridayCloseBench(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, [0.40, 0.50, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60],
+                          reps: [6, 5, 3, 5, 7, 4, 6, 8])
     }
 }
-
-// MARK: - Helper function to create sets
-private func createExerciseSet(setIndex: Int, reps: Int, weight: Double, isAmrap: Bool, amrapTargetReps: Int?) -> ExerciseSet {
-    // Exact percentage; Template.createCycle rounds to the lifter's plates and bar.
-    return ExerciseSet(
-        setIndex: setIndex,
-        weight: weight,
-        reps: reps,
-        isEditable: false,
-        isAmrap: isAmrap,
-        amrapTargetReps: amrapTargetReps
-    )
-}
-

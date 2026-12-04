@@ -5,7 +5,6 @@
 //  Created by Matthew Bunce on 2025-06-15.
 //
 
-
 import Foundation
 import SwiftData
 
@@ -16,734 +15,80 @@ class FiveThreeOneBasicProgram: ProgramProtocol {
     var squatTM: Double
     var deadliftTM: Double
     var ohpTM: Double
-    
+
     func copyTrainingDays() -> [TrainingDay] {
         return trainingDays.map { $0.copy() }
     }
-    
+
     init(benchTM: Double, squatTM: Double, deadliftTM: Double, ohpTM: Double) {
         self.benchTM = benchTM
         self.squatTM = squatTM
         self.deadliftTM = deadliftTM
         self.ohpTM = ohpTM
-        
-        self.trainingDays = [
-            // Week 1 Day 1: OHP
-            TrainingDay(
-                dayIndex: 0,
-                dayName: "Week 1 - Overhead Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createWeek1Sets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Pull Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delts",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 1 Day 2: Deadlift
-            TrainingDay(
-                dayIndex: 1,
-                dayName: "Week 1 - Deadlift",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Deadlift",
-                        canAlterSets: false,
-                        sets: createWeek1Sets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Front Squat",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 6)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Calfs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 1 Day 3: Bench Press
-            TrainingDay(
-                dayIndex: 2,
-                dayName: "Week 1 - Bench Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createWeek1Sets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Tricep Extensions",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delt Flys",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 1 Day 4: Squat
-            TrainingDay(
-                dayIndex: 3,
-                dayName: "Week 1 - Squat",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Squat",
-                        canAlterSets: false,
-                        sets: createWeek1Sets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "RDL",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Calf",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 2 Day 1: OHP
-            TrainingDay(
-                dayIndex: 4,
-                dayName: "Week 2 - Overhead Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createWeek2Sets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Pull Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delts",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 2 Day 2: Deadlift
-            TrainingDay(
-                dayIndex: 5,
-                dayName: "Week 2 - Deadlift",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Deadlift",
-                        canAlterSets: false,
-                        sets: createWeek2Sets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Front Squat",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 6)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Calfs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 2 Day 3: Bench Press
-            TrainingDay(
-                dayIndex: 6,
-                dayName: "Week 2 - Bench Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createWeek2Sets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Tricep Extensions",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delt Flys",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 2 Day 4: Squat
-            TrainingDay(
-                dayIndex: 7,
-                dayName: "Week 2 - Squat",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Squat",
-                        canAlterSets: false,
-                        sets: createWeek2Sets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "RDL",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Calf",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 3 Day 1: OHP
-            TrainingDay(
-                dayIndex: 8,
-                dayName: "Week 3 - Overhead Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createWeek3Sets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Pull Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delts",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 3 Day 2: Deadlift
-            TrainingDay(
-                dayIndex: 9,
-                dayName: "Week 3 - Deadlift",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Deadlift",
-                        canAlterSets: false,
-                        sets: createWeek3Sets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Front Squat",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 6)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Calfs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 3 Day 3: Bench Press
-            TrainingDay(
-                dayIndex: 10,
-                dayName: "Week 3 - Bench Press",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createWeek3Sets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Tricep Extensions",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delt Flys",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 3 Day 4: Squat
-            TrainingDay(
-                dayIndex: 11,
-                dayName: "Week 3 - Squat",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Squat",
-                        canAlterSets: false,
-                        sets: createWeek3Sets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "RDL",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Calf",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 4 Day 1: OHP (Deload)
-            TrainingDay(
-                dayIndex: 12,
-                dayName: "Week 4 - Overhead Press (Deload)",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Overhead Press",
-                        canAlterSets: false,
-                        sets: createDeloadSets(tm: ohpTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Pull Ups",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Push Downs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delts",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 4 Day 2: Deadlift (Deload)
-            TrainingDay(
-                dayIndex: 13,
-                dayName: "Week 4 - Deadlift (Deload)",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Deadlift",
-                        canAlterSets: false,
-                        sets: createDeloadSets(tm: deadliftTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Front Squat",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 6)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Calfs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 4 Day 3: Bench Press (Deload)
-            TrainingDay(
-                dayIndex: 14,
-                dayName: "Week 4 - Bench Press (Deload)",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Bench Press",
-                        canAlterSets: false,
-                        sets: createDeloadSets(tm: benchTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "Dumbbell Row",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Barbell Curls",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Tricep Extensions",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 4,
-                        name: "Lateral Raises",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    ),
-                    Exercise(
-                        exerciseIndex: 5,
-                        name: "Rear Delt Flys",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            ),
-            
-            // Week 4 Day 4: Squat (Deload)
-            TrainingDay(
-                dayIndex: 15,
-                dayName: "Week 4 - Squat (Deload)",
-                day: [
-                    Exercise(
-                        exerciseIndex: 0,
-                        name: "Squat",
-                        canAlterSets: false,
-                        sets: createDeloadSets(tm: squatTM)
-                    ),
-                    Exercise(
-                        exerciseIndex: 1,
-                        name: "RDL",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 8)
-                    ),
-                    Exercise(
-                        exerciseIndex: 2,
-                        name: "Calf",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(4, reps: 12)
-                    ),
-                    Exercise(
-                        exerciseIndex: 3,
-                        name: "Abs",
-                        canAlterSets: true,
-                        sets: SetScheme.straight(3, reps: 15)
-                    )
-                ],
-                completedDate: nil
-            )
-        ]
+        self.trainingDays = Self.days(bench: benchTM, squat: squatTM, deadlift: deadliftTM, ohp: ohpTM)
+    }
+
+    /// Four weeks of four days: OHP, deadlift, bench, squat, each with its own accessories.
+    private static func days(bench: Double, squat: Double, deadlift: Double, ohp: Double) -> [TrainingDay] {
+        FiveThreeOne.weeks.enumerated().flatMap { week, scheme in
+            let suffix = scheme.isDeload ? " (Deload)" : ""
+            let name = { (lift: String) in "Week \(week + 1) - \(lift)\(suffix)" }
+            return [
+                TrainingDay.template(week * 4, name("Overhead Press"), [
+                    .lift("Overhead Press", scheme.sets(ohp)),
+                    .accessory("Pull Ups", 3, reps: 8),
+                    .accessory("Barbell Curls", 3, reps: 12),
+                    .accessory("Push Downs", 3, reps: 12),
+                    .accessory("Lateral Raises", 3, reps: 15),
+                    .accessory("Rear Delts", 3, reps: 15),
+                ]),
+                TrainingDay.template(week * 4 + 1, name("Deadlift"), [
+                    .lift("Deadlift", scheme.sets(deadlift)),
+                    .accessory("Front Squat", 4, reps: 6),
+                    .accessory("Abs", 3, reps: 15),
+                    .accessory("Calfs", 4, reps: 12),
+                ]),
+                TrainingDay.template(week * 4 + 2, name("Bench Press"), [
+                    .lift("Bench Press", scheme.sets(bench)),
+                    .accessory("Dumbbell Row", 3, reps: 8),
+                    .accessory("Barbell Curls", 3, reps: 12),
+                    .accessory("Tricep Extensions", 3, reps: 12),
+                    .accessory("Lateral Raises", 3, reps: 15),
+                    .accessory("Rear Delt Flys", 3, reps: 15),
+                ]),
+                TrainingDay.template(week * 4 + 3, name("Squat"), [
+                    .lift("Squat", scheme.sets(squat)),
+                    .accessory("RDL", 3, reps: 8),
+                    .accessory("Calf", 4, reps: 12),
+                    .accessory("Abs", 3, reps: 15),
+                ]),
+            ]
+        }
     }
 }
 
-// MARK: - Week 1 Sets (5s Week)
+/// The 5/3/1 main-lift weeks shared by the basic and BBB programs.
+enum FiveThreeOne {
+    struct Week {
+        let percentages: [Double]
+        let reps: [Int]
+        let isDeload: Bool
 
-private func createWeek1Sets(tm: Double) -> [ExerciseSet] {
-    // Week 1: 65x5, 75x5, 85x5+
-    let percentages = [0.65, 0.75, 0.85]
-    let reps = [5, 5, 5]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2) // Last set is AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
+        /// The top set is taken to as many reps as possible, except on the deload.
+        func sets(_ tm: Double) -> [ExerciseSet] {
+            SetScheme.percent(of: tm, percentages, reps: reps, amrap: isDeload ? [] : [2])
+        }
+    }
+
+    static let weeks = [
+        Week(percentages: [0.65, 0.75, 0.85], reps: [5, 5, 5], isDeload: false), // 5s week
+        Week(percentages: [0.70, 0.80, 0.90], reps: [3, 3, 3], isDeload: false), // 3s week
+        Week(percentages: [0.75, 0.85, 0.95], reps: [5, 3, 1], isDeload: false), // 5/3/1 week
+        Week(percentages: [0.40, 0.50, 0.60], reps: [5, 5, 5], isDeload: true),
+    ]
+
+    /// Boring But Big: 5 sets of 10 at 50% of the training max.
+    static func bbb(_ tm: Double) -> [ExerciseSet] {
+        SetScheme.percent(of: tm, Array(repeating: (0.50, 10), count: 5))
     }
 }
-
-// MARK: - Week 2 Sets (3s Week)
-
-private func createWeek2Sets(tm: Double) -> [ExerciseSet] {
-    // Week 2: 70x3, 80x3, 90x3+
-    let percentages = [0.70, 0.80, 0.90]
-    let reps = [3, 3, 3]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2) // Last set is AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
-    }
-}
-
-// MARK: - Week 3 Sets (5/3/1 Week)
-
-private func createWeek3Sets(tm: Double) -> [ExerciseSet] {
-    // Week 3: 75x5, 85x3, 95x1+
-    let percentages = [0.75, 0.85, 0.95]
-    let reps = [5, 3, 1]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        let isAmrap = (index == 2) // Last set is AMRAP
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: isAmrap,
-            amrapTargetReps: isAmrap ? repCount : nil
-        )
-    }
-}
-
-// MARK: - Week 4 Sets (Deload Week)
-
-private func createDeloadSets(tm: Double) -> [ExerciseSet] {
-    // Week 4: 40x5, 50x5, 60x5
-    let percentages = [0.40, 0.50, 0.60]
-    let reps = [5, 5, 5]
-    
-    return zip(percentages, reps).enumerated().map { index, data in
-        let (percentage, repCount) = data
-        return createExerciseSet(
-            setIndex: index,
-            reps: repCount,
-            weight: tm * percentage,
-            isAmrap: false,
-            amrapTargetReps: nil
-        )
-    }
-}
-
-// MARK: - Helper function to create sets
-private func createExerciseSet(setIndex: Int, reps: Int, weight: Double, isAmrap: Bool, amrapTargetReps: Int?) -> ExerciseSet {
-    // Exact percentage; Template.createCycle rounds to the lifter's plates and bar.
-    return ExerciseSet(
-        setIndex: setIndex,
-        weight: weight,
-        reps: reps,
-        isEditable: false,
-        isAmrap: isAmrap,
-        amrapTargetReps: amrapTargetReps
-    )
-}
-
