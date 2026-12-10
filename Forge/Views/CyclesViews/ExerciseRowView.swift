@@ -88,7 +88,7 @@ extension CyclesDetailView {
         let isBodyweight = Bodyweight.isBodyweight(set.exercise?.name ?? "")
         let weight: String? = isBodyweight
             ? set.weight.flatMap { $0 > 0 ? "BW+\(WeightConverter.format($0)) \(unit)" : nil }
-            : set.weight.map { "\(WeightConverter.format($0)) \(unit)" }
+            : set.weight.map { $0 == 0 ? "BW" : "\(WeightConverter.format($0)) \(unit)" }
         switch (reps, weight) {
         case let (r?, w?): return "\(r) @ \(w)"
         case let (r?, nil): return r

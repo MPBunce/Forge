@@ -13,7 +13,7 @@ extension ProgramType {
     var usesTrainingMaxes: Bool {
         switch self {
         case .fiveThreeOneBasicProgram, .fiveThreeOneBBBProgram,
-             .nSuns4Days, .nSuns5Days, .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week: true
+             .nSuns4Days, .nSuns5Days, .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week, .buildingTheMonolith: true
         default: false
         }
     }

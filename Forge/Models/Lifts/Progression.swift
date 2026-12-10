@@ -204,7 +204,8 @@ enum MovementReps {
     static func applyTops(to days: [TrainingDay]) {
         for exercise in days.flatMap(\.day) {
             guard let range = range(for: exercise.name) else { continue }
-            for set in exercise.sets where set.isAmrap && set.amrapTargetReps == range.low {
+            // A set with its own top (from the program) keeps it.
+            for set in exercise.sets where set.isAmrap && set.amrapTargetReps == range.low && set.repRangeTop == nil {
                 set.repRangeTop = range.high == Progression.top(forTarget: range.low) ? nil : range.high
             }
         }

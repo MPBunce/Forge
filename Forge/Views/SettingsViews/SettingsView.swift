@@ -255,7 +255,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Training Maxes")
                 } footer: {
-                    Text("Used to calculate weights when you start a 5/3/1, nSuns or Candito cycle. Changes apply to new cycles only.")
+                    Text("Used to calculate weights when you start a 5/3/1, Monolith, nSuns or Candito cycle. Changes apply to new cycles only.")
                 }
 
                 ExportSection()

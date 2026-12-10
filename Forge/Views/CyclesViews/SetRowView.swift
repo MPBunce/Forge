@@ -137,7 +137,7 @@ struct SetDisplayValues: View {
     var body: some View {
         HStack(spacing: 8) {
             HStack(spacing: 4) {
-                Text(isBodyweight ? Bodyweight.label(added: set.weight) : set.weight.map { WeightConverter.format($0) } ?? "—")
+                Text(Bodyweight.text(set.weight, isBodyweight: isBodyweight))
                     .fontWeight(.medium)
                     .foregroundColor(set.weight != nil || isBodyweight ? .primary : .secondary)
                 

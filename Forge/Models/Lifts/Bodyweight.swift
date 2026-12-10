@@ -24,6 +24,13 @@ enum Bodyweight {
         return "BW+\(WeightConverter.format(added))"
     }
 
+    /// A set's weight as shown: bodyweight lifts as "BW" or "BW+25", and a weight of 0 on any
+    /// lift as "BW" (a bodyweight set of something Forge doesn't list, like a pistol squat).
+    static func text(_ weight: Double?, isBodyweight: Bool, empty: String = "—") -> String {
+        if isBodyweight || weight == 0 { return label(added: weight) }
+        return weight.map { WeightConverter.format($0) } ?? empty
+    }
+
     /// A stand-in bodyweight for comparing sets, so more reps or more added weight both
     /// count as a personal best. Only the comparison uses it; it's never shown.
     static let referencePounds = 150.0

@@ -53,6 +53,10 @@ private struct SetEditor: View {
                                             : "Bodyweight plus \(weightText) \(unit).")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                } else if Double(weightText) == 0, weightEditable {
+                    Text("0 logs as bodyweight (BW).")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 } else if plus.isActive, weightEditable {
                     platesRow
                 }

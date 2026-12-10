@@ -33,8 +33,8 @@ extension ProgramType {
         switch self {
         case .greySkull: .beginner
         case .fiveThreeOneBasicProgram, .fiveThreeOneBBBProgram, .nSuns4Days, .nSuns5Days,
-             .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week: .strength
-        case .upperLowerFourDay, .upperLowerFiveDay, .pushPullLegs, .arnoldProgram, .menzer: .muscle
+             .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week, .buildingTheMonolith: .strength
+        case .upperLowerFourDay, .upperLowerFiveDay, .fullBodyThreeDay, .fullBodyTwoDay, .pushPullLegs, .arnoldProgram, .menzer: .muscle
         case .dumbbellUpperLower, .dumbbellFullBody: .dumbbells
         case .hybridUpperLower: .runners
         }
@@ -51,11 +51,14 @@ extension ProgramType {
         case .menzer: "Every 4–7 days · one hard set"
         case .nSuns4Days: "4 days a week"
         case .candito6Week: "3–5 days a week · 6 weeks"
+        case .buildingTheMonolith: "3 days a week · 6 weeks"
         case .nSuns5Days: "5 days a week"
         case .nSuns6DaysSquat, .nSuns6DaysDeadlift: "6 days a week"
         case .pushPullLegs: "3 or 6 days a week"
-        case .upperLowerFourDay: "4 days a week"
-        case .upperLowerFiveDay: "5 days a week"
+        case .upperLowerFourDay: "4–6 days a week · top sets of 3–5"
+        case .upperLowerFiveDay: "5 days a week · top sets of 3–5"
+        case .fullBodyThreeDay: "3 days a week · top sets of 3–5"
+        case .fullBodyTwoDay: "2 days a week · top sets of 3–5"
         case .hybridUpperLower: "4 days a week · pairs with Hybrid Runs"
         case .dumbbellUpperLower: "4 days a week · 2 sets to failure"
         case .dumbbellFullBody: "3 days a week · 2 sets to failure"
@@ -75,6 +78,8 @@ extension ProgramType {
             "Arnold Schwarzenegger's classic split: chest and back, shoulders and arms, then legs, run twice through the week with Sunday off. High volume with lots of sets per muscle, so it suits lifters with some experience and time to recover."
         case .menzer:
             "Mike Mentzer's Heavy Duty: very few sets, each taken all the way to failure, with long rest between workouts. Train every 4 to 7 days and only add weight or reps when you've fully recovered."
+        case .buildingTheMonolith:
+            "Jim Wendler's Building the Monolith, 6 weeks of 5/3/1 for size. Monday: squat 5×5 at the top percentage, press with a last set for as many reps as you can, 100 chin-ups, 100 face pulls and 100–200 dips. Wednesday: deadlift, bench 5×5, dumbbell rows (5 sets of 10–20) and 100 curls. Friday: squats and one set of 20 (a safety squat bar is ideal; lower the percentage if you need to, keeping the 5% jumps), sets of 5 on the press, weighted chin-ups, face pulls and 100 shrugs. Wendler says you can move the squats to the end of Friday. Only the first three lifts each day are required. Use a training max lower than you think (85%); the app raises it at week 4. Chin-ups, dips and curls are rep totals: use as many sets as it takes. Do conditioning 3–4 times a week (Prowler, weight-vest walks or the bike, no hills) and eat a lot."
         case .candito6Week:
             "Jonnie Candito's 6 Week Strength Program, for intermediate lifters. Upper and lower days, with every squat, bench and deadlift weight a percentage of your real 1RM (enter true maxes, not training maxes). Each week has its own job: muscular conditioning, hypertrophy, heavy sets of 4–6, triples and singles at 90–95%, then a single all-out set of 1–4 at 97.5% that sets your new maxes, and an optional deload. Five days a week to start, three by week 5. Week 2's MR10 squats are max reps, stopping at 10: on the second one, keep 10 back-off triples for 10 reps, 8 for 8–9, 5 for 7, and none below that. Rest 3–8 minutes on the big lifts, and add weight to the accessories gradually."
         case .nSuns4Days:
@@ -88,11 +93,15 @@ extension ProgramType {
         case .pushPullLegs:
             "Push (chest, shoulders, triceps), pull (back, biceps) and legs. Run it 3 days a week for one hit per muscle, or twice through for 6 days. Add weight or reps when you hit the top of each rep range."
         case .upperLowerFourDay:
-            "Upper and lower twice a week. The main lift alternates (bench and overhead press, squat and deadlift) and the rest stays the same, so you can beat last time every session. Add weight when you hit the top of the rep range."
+            "Upper and lower twice a week for size and strength. Open each day with the big lifts: add weight every set up to a last set of 3–5 that's a real grinder, and once you get 5, go heavier next time. Then working sets at one weight, then accessories taken to failure. Run it two days on, one off, cycling through the four days, or fit the four into your week."
         case .upperLowerFiveDay:
-            "The four-day upper and lower split, plus a short arms and shoulders day for extra volume. Add weight when you hit the top of the rep range."
+            "The four-day upper and lower split plus a third upper day led by a heavy incline bench. Same rules: build each big lift to a top set of 3–5, add weight once you hit 5, and take accessories to failure."
         case .dumbbellUpperLower:
             "Upper and lower twice a week with dumbbells, a pull-up bar and a bench. Two sets per exercise, both to failure. When both sets hit the top of the range, go up a dumbbell size."
+        case .fullBodyThreeDay:
+            "Three full-body days a week, led by squat, bench and deadlift in turn. Build each heavy lift to a last set of 3–5 that's a grinder and go heavier once you get 5; take accessories to failure. Ideally rest a day between sessions. Short on time? Do the first lifts on the list and cut accessories to one or two hard sets."
+        case .fullBodyTwoDay:
+            "Two full-body days a week with two heavy lifts each: squat and bench, then deadlift and overhead press. Build each to a last set of 3–5 that's a grinder and go heavier once you get 5. Accessories are two sets taken to failure, since the sessions run long."
         case .dumbbellFullBody:
             "Three full-body workouts a week with dumbbells, a pull-up bar and a bench. Two sets per exercise, both to failure. When both sets hit the top of the range, go up a dumbbell size."
         case .hybridUpperLower:

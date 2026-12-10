@@ -81,14 +81,73 @@ struct DayPagerTests {
 }
 
 struct UpperLowerTests {
-    @Test func mainLiftAlternatesAndTheRestRepeats() {
+    @Test func mainLiftAlternatesWithHeavyTopSets() {
         let days = UpperLowerProgram().trainingDays
-        let mains = days.map { $0.day[0].name }
-        #expect(mains == ["Bench Press", "Squat", "Overhead Press", "Deadlift"])
-        // Upper accessories are the same both days.
-        #expect(Array(days[0].day.dropFirst().map(\.name)) == Array(days[2].day.dropFirst().map(\.name)))
-        let distinct = Set(days.flatMap { $0.day.map(\.name) })
-        #expect(distinct.count == 13)
+        #expect(days.map { $0.day[0].name } == ["Bench Press", "Squat", "Overhead Press", "Deadlift"])
+        // Every main lift: 4 sets of 3–5.
+        for day in days {
+            let sets = day.day[0].sets
+            #expect(sets.count == 4 && sets.allSatisfy { $0.amrapTargetReps == 3 && $0.repRangeTop == 5 })
+        }
+        #expect(days[0].day.map(\.name).contains("Pull-ups"))
+        #expect(days[3].day[1].name == "Front Squat")
+    }
+
+    @Test func fiveDayAddsAnInclineDay() {
+        let days = FiveDayUpperLowerProgram().trainingDays
+        #expect(days.count == 5)
+        #expect(days[4].day[0].name == "Incline Bench Press")
+        #expect(days[0].day[2].name == "Incline Dumbbell Press")
+    }
+
+    @Test func fullBodyPrograms() {
+        let three = FullBodyThreeDayProgram().trainingDays
+        #expect(three.map { $0.day[0].name } == ["Squat", "Bench Press", "Deadlift"])
+        let two = FullBodyTwoDayProgram().trainingDays
+        #expect(two.map { $0.day.prefix(2).map(\.name) } == [["Squat", "Bench Press"], ["Deadlift", "Overhead Press"]])
+        #expect(two[0].day.last?.sets.count == 2)
+        // Ranges set by the program survive the movement defaults (incline 8–12, not 8–15).
+        let cycle = Template.loadTemplates().first { $0.programType == .upperLowerFourDay }!
+            .createCycle(with: UserSettings(from: Settings.defaultSettings))
+        let incline = cycle.trainingDays.flatMap { $0.day }.first { $0.name == "Incline Bench Press" }!
+        #expect(incline.sets.allSatisfy { $0.repRangeTop == 12 })
+    }
+
+    @Test func monolithIsSixWeeksOfThreeDays() {
+        let days = BuildingTheMonolithProgram(squat: 300, bench: 200, deadlift: 400, press: 100, usesKilograms: false).trainingDays
+        #expect(days.count == 18)
+        // Week 1 Monday: squat 70, 80, then 5x5 at 90% of the training max.
+        #expect(days[0].day[0].sets.compactMap(\.weight) == [210, 240, 270, 270, 270, 270, 270])
+        // Friday: one set of 20 at 45%, then 10 sets of 5 on the press at 70%.
+        let twenty = days[2].day[1]
+        #expect(twenty.sets.count == 1 && twenty.sets[0].reps == 20 && twenty.sets[0].weight == 135)
+        #expect(days[2].day[2].sets.count == 10 && days[2].day[2].sets[0].weight == 70)
+        // Week 2 Friday press drops to 50%.
+        #expect(days[5].day[2].sets[0].weight == 50)
+        // Training maxes go up after week 3: squat +10.
+        #expect(days[9].day[0].sets.first?.weight == 310 * 0.70)
+    }
+}
+
+struct DayNumberingTests {
+    @Test func everyDayIsNumbered() {
+        let cycle = Cycles(startDate: .now, template: "t", usesKilograms: false,
+                           trainingDays: BuildingTheMonolithProgram(squat: 300, bench: 200, deadlift: 400, press: 100,
+                                                                    usesKilograms: false).trainingDays)
+        let days = cycle.trainingDays.sorted { $0.dayIndex < $1.dayIndex }
+        #expect(days[4].displayName == "Week 2 · Day 2 · Deadlift & Bench")
+        let ppl = Cycles(startDate: .now, template: "t", usesKilograms: false, trainingDays: FullBodyThreeDayProgram().trainingDays)
+        #expect(ppl.trainingDays.sorted { $0.dayIndex < $1.dayIndex }[1].displayName == "Day 2 · Bench")
+    }
+}
+
+struct BodyweightTextTests {
+    @Test func zeroShowsAsBodyweight() {
+        #expect(Bodyweight.text(0, isBodyweight: false) == "BW")
+        #expect(Bodyweight.text(0, isBodyweight: true) == "BW")
+        #expect(Bodyweight.text(25, isBodyweight: true) == "BW+25")
+        #expect(Bodyweight.text(135, isBodyweight: false) == "135")
+        #expect(Bodyweight.text(nil, isBodyweight: false) == "—")
     }
 }
 

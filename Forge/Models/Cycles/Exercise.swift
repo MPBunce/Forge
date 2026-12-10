@@ -183,9 +183,12 @@ class TrainingDay {
     var dayIndex: Int = 0
     var dayName: String = ""
 
-    /// The name to show: days are numbered, not tied to weekdays, so cycles saved with
-    /// "Mon · Upper" read "Day 1 · Upper".
+    /// The name to show, always numbered: "Day 2 · Pull", or "Week 3 · Day 1 · Squat" in
+    /// programs that run by the week. Cycles saved with "Mon · Upper" read "Day 1 · Upper".
     var displayName: String {
+        if let cycle {
+            return DayPager.title(for: self, in: cycle.trainingDays.sorted { $0.dayIndex < $1.dayIndex })
+        }
         guard let r = dayName.range(of: #"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*·\s*"#, options: .regularExpression) else {
             return dayName
         }

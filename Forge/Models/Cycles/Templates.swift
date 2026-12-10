@@ -87,6 +87,7 @@ enum ProgramType {
     case nSuns6DaysSquat
     case nSuns6DaysDeadlift
     case candito6Week
+    case buildingTheMonolith
 
     case pushPullLegs
     case upperLowerFourDay
@@ -94,6 +95,8 @@ enum ProgramType {
     case hybridUpperLower
     case dumbbellUpperLower
     case dumbbellFullBody
+    case fullBodyThreeDay
+    case fullBodyTwoDay
 
     func createProgram(with settings: UserSettings) -> ProgramProtocol {
         switch self {
@@ -105,6 +108,10 @@ enum ProgramType {
             return UpperLowerProgram()
         case .upperLowerFiveDay:
             return FiveDayUpperLowerProgram()
+        case .fullBodyThreeDay:
+            return FullBodyThreeDayProgram()
+        case .fullBodyTwoDay:
+            return FullBodyTwoDayProgram()
         case .hybridUpperLower:
             return HybridUpperLowerProgram()
         case .dumbbellUpperLower:
@@ -130,6 +137,9 @@ enum ProgramType {
                                        usesKilograms: settings.useKilograms)
         case .arnoldProgram:
             return ArnoldSplit()
+        case .buildingTheMonolith:
+            return BuildingTheMonolithProgram(squat: settings.squat, bench: settings.bench, deadlift: settings.deadlift,
+                                              press: settings.press, usesKilograms: settings.useKilograms)
 
         }
     }
@@ -185,6 +195,13 @@ extension Template {
                 duration: "6 weeks",
                 programType: .candito6Week
             ),
+            Template(
+                id: "buildingTheMonolith",
+                name: "Building the Monolith",
+                description: "Wendler's 6-week 5/3/1 for size: squat twice a week, a 20-rep set, 100-rep accessories",
+                duration: "3 days",
+                programType: .buildingTheMonolith
+            ),
 
             // nSuns Programs
             Template(
@@ -227,16 +244,30 @@ extension Template {
             Template(
                 id: "upper_lower_four",
                 name: "Upper Lower (4 Day)",
-                description: "Each muscle twice a week; the main lift alternates",
+                description: "Heavy top sets, then volume; each muscle twice a week",
                 duration: "4 days",
                 programType: .upperLowerFourDay
             ),
             Template(
                 id: "upper_lower_five",
                 name: "Upper Lower (5 Day)",
-                description: "Upper Lower plus an arms and shoulders day",
+                description: "Upper Lower plus a third upper day led by incline bench",
                 duration: "5 days",
                 programType: .upperLowerFiveDay
+            ),
+            Template(
+                id: "full_body_three",
+                name: "Full Body (3 Day)",
+                description: "Squat, bench and deadlift days, each built to a heavy top set",
+                duration: "3 days",
+                programType: .fullBodyThreeDay
+            ),
+            Template(
+                id: "full_body_two",
+                name: "Full Body (2 Day)",
+                description: "Two heavy lifts a day for size and strength on a tight schedule",
+                duration: "2 days",
+                programType: .fullBodyTwoDay
             ),
             Template(
                 id: "dumbbell_upper_lower",

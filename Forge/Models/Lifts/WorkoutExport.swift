@@ -19,7 +19,7 @@ enum WorkoutExport {
                 for exercise in day.day.sorted(by: { $0.exerciseIndex < $1.exerciseIndex }) {
                     let bodyweight = Bodyweight.isBodyweight(exercise.name)
                     for set in exercise.orderedSets where set.completionStatus != .notStarted {
-                        let weight = bodyweight ? Bodyweight.label(added: set.weight) : set.weight.map { WeightConverter.format($0) } ?? ""
+                        let weight = Bodyweight.text(set.weight, isBodyweight: bodyweight, empty: "")
                         let result = set.completionStatus == .completedSuccessfully ? "Done" : "Missed"
                         rows.append([
                             (day.completedDate ?? cycle.startDate).formatted(dateFormat),

@@ -62,7 +62,7 @@ struct ExportAndLogTests {
         let lines = WorkoutExport.csv([cycle]).split(separator: "\n")
         #expect(lines.first.map(String.init) == WorkoutExport.header)
         #expect(lines.count == 2)   // the set not done is left out
-        #expect(lines[1].contains("\"Mon, Upper\",Bench Press,1,135,lbs,5,Done"))
+        #expect(lines[1].contains("\"Day 1 · Mon, Upper\",Bench Press,1,135,lbs,5,Done"))
     }
 
     @Test func notesFollowTheLift() {

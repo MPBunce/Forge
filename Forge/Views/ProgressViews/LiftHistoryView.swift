@@ -85,7 +85,7 @@ struct LiftHistoryView: View {
                             .foregroundStyle(.secondary)
                     }
                     Text(session.sets.map { set in
-                        let weight = session.isBodyweight ? Bodyweight.label(added: set.weight) : set.weight.map { WeightConverter.format($0) } ?? "—"
+                        let weight = Bodyweight.text(set.weight, isBodyweight: session.isBodyweight)
                         let missed = set.completionStatus == .failed ? "✕" : ""
                         return "\(weight)×\(set.reps.map(String.init) ?? "—")\(missed)"
                     }.joined(separator: "   "))
