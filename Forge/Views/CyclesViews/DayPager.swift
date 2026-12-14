@@ -49,13 +49,39 @@ struct DayPager: View {
         return name == "Day \(day.dayIndex + 1)" ? "" : name
     }
 
+    /// What kind of week a page is, for programs whose weeks differ: 5/3/1's "5s", "3s", "5/3/1"
+    /// and "Deload", read from the main lift's locked sets so older cycles get it too.
+    static func weekLabel(_ page: [TrainingDay]) -> String? {
+        if page.contains(where: { $0.dayName.localizedCaseInsensitiveContains("deload") }) { return "Deload" }
+        guard let main = page.first?.day.min(by: { $0.exerciseIndex < $1.exerciseIndex }) else { return nil }
+        let sets = main.orderedSets
+        guard sets.count == 3, sets.allSatisfy({ !$0.isEditable }) else { return nil }
+        switch sets.compactMap(\.reps) {
+        case [5, 5, 5]: return "5s"
+        case [3, 3, 3]: return "3s"
+        case [5, 3, 1]: return "5/3/1"
+        default: return nil
+        }
+    }
+
+    /// A day's name cut down to fit under its number: "OHP", "Bench", "Upper A".
+    static func chipName(_ day: TrainingDay) -> String {
+        var name = shortName(day)
+        for cut in [" (Deload)", " BBB", " (Lighter)"] { name = name.replacingOccurrences(of: cut, with: "") }
+        let short = ["Overhead Press": "OHP", "Bench Press": "Bench", "Incline Bench Press": "Incline",
+                     "Arms & Shoulders": "Arms", "Romanian Deadlift": "RDL"]
+        for (long, abbr) in short { name = name.replacingOccurrences(of: long, with: abbr) }
+        return name
+    }
+
     /// The title above the exercises: "Week 2 · Day 3 · Bench Press", "Mon · Lower A", "Day 2 · Pull".
-    static func title(for day: TrainingDay, in days: [TrainingDay]) -> String {
+    /// `includeWeek` is off under the pager, which already shows the week.
+    static func title(for day: TrainingDay, in days: [TrainingDay], includeWeek: Bool = true) -> String {
         let pages = pages(days)
         guard let p = pages.firstIndex(where: { $0.contains { $0.dayIndex == day.dayIndex } }),
               let d = pages[p].firstIndex(where: { $0.dayIndex == day.dayIndex }) else { return day.dayName }
         var parts: [String] = []
-        if pages.count > 1 { parts.append("Week \(p + 1)") }
+        if includeWeek && pages.count > 1 { parts.append("Week \(p + 1)") }
         parts.append(weekday(of: day) ?? "Day \(d + 1)")
         let name = shortName(day)
         if !name.isEmpty { parts.append(name) }
@@ -64,6 +90,16 @@ struct DayPager: View {
 
     private var pages: [[TrainingDay]] { Self.pages(days) }
     private var doneCount: Int { days.filter { $0.completedDate != nil }.count }
+
+    /// Turning the page opens the same day of that week (day 4 → day 4), so the workout below
+    /// always matches the week shown above it.
+    private func go(to newPage: Int) {
+        let pages = pages
+        guard pages.indices.contains(newPage) else { return }
+        let offset = pages[page].firstIndex { $0.dayIndex == selected } ?? 0
+        page = newPage
+        onSelect(pages[newPage][min(offset, pages[newPage].count - 1)].dayIndex)
+    }
 
     private func pageOf(_ dayIndex: Int) -> Int {
         pages.firstIndex { $0.contains { $0.dayIndex == dayIndex } } ?? 0
@@ -75,12 +111,20 @@ struct DayPager: View {
         VStack(spacing: 10) {
             HStack {
                 if pages.count > 1 {
-                    Button { page -= 1 } label: { Image(systemName: "chevron.left").frame(width: 32, height: 32) }
+                    Button { go(to: page - 1) } label: { Image(systemName: "chevron.left").frame(width: 32, height: 32) }
                         .disabled(page == 0)
                         .accessibilityLabel("Previous week")
-                    Text("Week \(page + 1) of \(pages.count)")
-                        .font(.subheadline.weight(.semibold))
-                    Button { page += 1 } label: { Image(systemName: "chevron.right").frame(width: 32, height: 32) }
+                    HStack(spacing: 6) {
+                        Text("Week \(page + 1) of \(pages.count)")
+                            .font(.subheadline.weight(.semibold))
+                        if let label = Self.weekLabel(current) {
+                            Text(label)
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                .background(Capsule().fill(label == "Deload" ? Color.orange.opacity(0.25) : Color.accentColor.opacity(0.2)))
+                        }
+                    }
+                    Button { go(to: page + 1) } label: { Image(systemName: "chevron.right").frame(width: 32, height: 32) }
                         .disabled(page >= pages.count - 1)
                         .accessibilityLabel("Next week")
                 } else {
@@ -110,8 +154,8 @@ struct DayPager: View {
         .onAppear { page = pageOf(selected) }
         .onChange(of: selected) { _, new in page = pageOf(new) }
         .gesture(DragGesture(minimumDistance: 30).onEnded { value in
-            if value.translation.width < -40, page < pages.count - 1 { page += 1 }
-            if value.translation.width > 40, page > 0 { page -= 1 }
+            if value.translation.width < -40, page < pages.count - 1 { go(to: page + 1) }
+            if value.translation.width > 40, page > 0 { go(to: page - 1) }
         })
         .animation(.snappy, value: page)
     }
@@ -123,15 +167,24 @@ struct DayPager: View {
         return Button {
             onSelect(day.dayIndex)
         } label: {
-            VStack(spacing: 3) {
-                Text(weekday ?? "\(number)")
-                    .font(weekday == nil ? .headline.monospacedDigit() : .subheadline.weight(.semibold))
-                Image(systemName: isDone ? "checkmark" : "circle.fill")
-                    .font(.system(size: isDone ? 10 : 4, weight: .bold))
-                    .opacity(isDone ? 1 : 0.35)
+            VStack(spacing: 2) {
+                HStack(spacing: 3) {
+                    Text(weekday ?? "\(number)")
+                        .font(weekday == nil ? .headline.monospacedDigit() : .subheadline.weight(.semibold))
+                    if isDone { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)) }
+                }
+                let name = Self.chipName(day)
+                if !name.isEmpty {
+                    Text(name)
+                        .font(.caption2.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .opacity(isSelected ? 0.9 : 0.7)
+                }
             }
+            .padding(.horizontal, 3)
             .foregroundStyle(isSelected ? Color.white : (isDone ? Color.green : Color.primary))
-            .frame(maxWidth: 64)
+            .frame(maxWidth: 76)
             .frame(height: 52)
             .background(RoundedRectangle(cornerRadius: 12)
                 .fill(isSelected ? Color.accentColor : Color(.secondarySystemBackground)))

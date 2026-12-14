@@ -119,7 +119,7 @@ struct CyclesDetailView: View {
             if let selectedDay = cycle.trainingDays.first(where: { $0.dayIndex == validSelectedDayIndex }) {
                 Section(header:
                     HStack(alignment: .firstTextBaseline) {
-                        Text(DayPager.title(for: selectedDay, in: sortedTrainingDays(for: cycle)))
+                        Text(DayPager.title(for: selectedDay, in: sortedTrainingDays(for: cycle), includeWeek: false))
                             .font(.headline)
                             .foregroundStyle(.primary)
                             .textCase(nil)
