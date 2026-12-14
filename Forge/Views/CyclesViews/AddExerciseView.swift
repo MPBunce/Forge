@@ -124,11 +124,12 @@ struct RepRangeEditor: View {
                 Section {
                     RepRangeFields(low: $newLow, high: $newHigh, timed: TimedHold.isTimed(name))
                 } footer: {
-                    Text(TimedHold.isTimed(name)
+                    Text((TimedHold.isTimed(name)
                          ? "Applies to the holds you haven't done yet. When every hold reaches the top, add weight and start again from the bottom."
                          : "Applies to the sets you haven't done yet. When every set reaches the top, Forge starts you heavier next time.")
+                         + " Forge remembers it for \(name) in future cycles and swaps.")
                 }
-                if let usual = MovementReps.range(for: name) {
+                if let usual = MovementReps.usualRange(for: name) {
                     let target = usual.low, top = usual.high
                     if target != newLow || top != newHigh {
                         Section {

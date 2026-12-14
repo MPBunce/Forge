@@ -4,21 +4,24 @@
 //
 
 import Testing
+import Foundation
 @testable import Forge
 
 struct TimedHoldTests {
     @Test func recognisesHoldsByName() {
         for name in ["Plank", "Side Plank", "Wall Sit", "Dead Hang", "L-Sit", "Hollow Body Hold", "Plank (30–60 sec)"] {
-            #expect(TimedHold.isTimed(name), "\(name)")
+            #expect(TimedHold.looksLikeHold(name), "\(name)")
         }
         for name in ["Bench Press", "Barbell Sit-up", "Shoulder Press", "Pull-ups", "Hanging Leg Raises"] {
-            #expect(!TimedHold.isTimed(name), "\(name)")
+            #expect(!TimedHold.looksLikeHold(name), "\(name)")
         }
     }
 
     @Test func holdsTakeWeightLikeBodyweightLifts() {
-        #expect(Bodyweight.isBodyweight("Plank"))
-        #expect(MovementReps.range(for: "Plank")! == TimedHold.defaultRange)
+        // A name nobody has switched, so the test doesn't depend on choices saved in the app.
+        let name = "Test Wall Sit \(UUID().uuidString.prefix(6))"
+        #expect(Bodyweight.isBodyweight(name))
+        #expect(MovementReps.usualRange(for: name)! == TimedHold.defaultRange)
     }
 
     @Test func formatsSeconds() {

@@ -150,7 +150,10 @@ struct ExerciseDetailView: View {
         .sheet(isPresented: $editingRange) {
             let range = rangeSummary(sets) ?? (8, 12)
             RepRangeEditor(name: exercise?.name ?? "", low: range.low, high: range.high) { low, high in
-                if let exercise { Progression.setRange(low, high, on: exercise) }
+                if let exercise {
+                    Progression.setRange(low, high, on: exercise)
+                    MovementReps.save(low, high, for: exercise.name)
+                }
             }
         }
         .onAppear(perform: loadWeightStep)

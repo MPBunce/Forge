@@ -29,6 +29,16 @@ enum SetScheme {
     }
 
     /// `count` working sets, each taken to failure; `reps` is the target to beat.
+    /// Two-sets-to-failure programs run their compound lifts 8–15: with that few sets,
+    /// a wider range lets the weight stay put longer. Called once their days are built.
+    static func widenCompoundRanges(in days: [TrainingDay]) {
+        for exercise in days.flatMap(\.day) where MovementReps.kind(of: exercise.name) == .compound {
+            for set in exercise.sets where set.isAmrap && set.amrapTargetReps == 8 && set.repRangeTop == nil {
+                set.repRangeTop = 15
+            }
+        }
+    }
+
     static func toFailure(_ count: Int, reps: Int) -> [ExerciseSet] {
         (0..<count).map { index in
             ExerciseSet(setIndex: index, reps: reps, isEditable: true, isAmrap: true, amrapTargetReps: reps)

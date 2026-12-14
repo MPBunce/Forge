@@ -59,5 +59,6 @@ final class DumbbellFullBodyProgram: ProgramProtocol {
                 ("Single-Leg Dumbbell RDL", 8),
             ]),
         ]
+        SetScheme.widenCompoundRanges(in: trainingDays)
     }
 }

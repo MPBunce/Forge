@@ -139,7 +139,8 @@ struct MovementRepsTests {
         #expect(MovementReps.kind(of: "Bulgarian Split Squat") == .compound)
         #expect(MovementReps.kind(of: "Romanian Deadlift") == .compound)
         #expect(MovementReps.kind(of: "Pull-up") == .heavy)
-        #expect(MovementReps.range(for: "Dumbbell Bench Press")! == (8, 15))
+        #expect(MovementReps.usualRange(for: "Dumbbell Bench Press")! == (8, 12))
+        #expect(MovementReps.usualRange(for: "Bulgarian Split Squat")! == (8, 12))
         #expect(MovementReps.range(for: "Back Squat")! == (5, 8))
         #expect(MovementReps.kind(of: "Dumbbell Lateral Raise") == .isolation)
         #expect(MovementReps.kind(of: "Leg Curl") == .isolation)
@@ -153,7 +154,7 @@ struct MovementRepsTests {
         let day = TrainingDay(dayIndex: 0, dayName: "Lower", day: [Exercise(exerciseIndex: 0, name: "Squat", sets: [done, todo])])
         ExerciseSwaps.apply(["Squat": "Dumbbell Split Squat"], to: [day], retarget: true)
         #expect(day.day[0].name == "Dumbbell Split Squat")
-        #expect(todo.amrapTargetReps == 8 && todo.reps == 8 && todo.repRangeTop == 15)
+        #expect(todo.amrapTargetReps == 8 && todo.reps == 8 && Progression.top(of: todo) == 12)
         #expect(done.amrapTargetReps == 5)   // finished sets keep what was done
     }
 
@@ -184,6 +185,47 @@ struct MovementRepsTests {
     }
 }
 
+struct ExerciseRangeTests {
+    @Test func swappingAStraightMainLiftGivesTheNewLiftsRange() {
+        // Upper/Lower + Arms writes squats as a straight 3×5; split squats aren't done like that.
+        let program = UpperLowerArmsProgram().trainingDays
+        let days = UpperLowerArmsProgram().trainingDays
+        let lower = days.filter { $0.day.contains { $0.name == "Squat" } }
+        ExerciseSwaps.apply(["Squat": "Bulgarian Split Squat"], to: lower, retarget: true, program: program)
+        let split = lower[0].day.first { $0.name == "Bulgarian Split Squat" }!
+        #expect(split.sets.allSatisfy { $0.isAmrap && $0.amrapTargetReps == 8 && Progression.top(of: $0) == 12 })
+        // Swapping back restores the program's 3×5.
+        ExerciseSwaps.apply(["Bulgarian Split Squat": "Squat"], to: lower, retarget: true, program: program)
+        let squat = lower[0].day.first { $0.name == "Squat" }!
+        #expect(squat.sets.allSatisfy { !$0.isAmrap && $0.reps == 5 && $0.amrapTargetReps == nil })
+    }
+
+    @Test func aRangeYouSetIsRememberedForTheExercise() {
+        let name = "Test Cable Lunge \(UUID().uuidString.prefix(6))"
+        #expect(MovementReps.range(for: name)! == (8, 12))
+        MovementReps.save(10, 15, for: name)
+        #expect(MovementReps.range(for: name)! == (10, 15))
+        #expect(MovementReps.usualRange(for: name)! == (8, 12))
+        // Its lighter variant keeps its own.
+        #expect(MovementReps.range(for: name + " (Lighter)")! == (8, 12))
+        // A new cycle's sets take it.
+        let day = TrainingDay(dayIndex: 0, dayName: "Lower", day: [
+            Exercise(exerciseIndex: 0, name: name, sets: SizeAndStrength.lift(name, 3, 8, 12).sets)])
+        MovementReps.applySaved(to: [day])
+        #expect(day.day[0].sets.allSatisfy { $0.amrapTargetReps == 10 && Progression.top(of: $0) == 15 })
+        // Going back to the usual range forgets it.
+        MovementReps.save(8, 12, for: name)
+        #expect(MovementReps.saved(for: name) == nil)
+    }
+
+    @Test func twoSetsToFailureProgramsKeepTheirWiderRange() {
+        let bench = DumbbellUpperLowerProgram().trainingDays[0].day.first { $0.name == "Dumbbell Bench Press" }!
+        #expect(bench.sets.allSatisfy { Progression.top(of: $0) == 15 })
+        let split = DumbbellFullBodyProgram().trainingDays.flatMap(\.day).first { $0.name == "Bulgarian Split Squat" }!
+        #expect(split.sets.allSatisfy { Progression.top(of: $0) == 15 })
+    }
+}
+
 struct CustomRangeTests {
     @Test func aChosenRangeSetsTheTop() {
         let exercise = Exercise(exerciseIndex: 0, name: "Cable Woodchop", sets: SetScheme.straight(3, reps: 10))
@@ -200,7 +242,7 @@ struct CustomRangeTests {
         Progression.setRange(12, 20, on: exercise)
         #expect(exercise.sets.allSatisfy { $0.repRangeTop == nil })
         MovementReps.retarget(exercise, to: "Dumbbell Row")
-        #expect(exercise.sets.allSatisfy { $0.amrapTargetReps == 8 && $0.repRangeTop == 15 })
+        #expect(exercise.sets.allSatisfy { $0.amrapTargetReps == 8 && Progression.top(of: $0) == 12 })
     }
 }
 

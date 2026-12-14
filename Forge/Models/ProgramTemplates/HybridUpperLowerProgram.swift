@@ -54,5 +54,6 @@ final class HybridUpperLowerProgram: ProgramProtocol {
             Self.day(2, "Lower", lower()),
             Self.day(3, "Upper", upper()),
         ]
+        SetScheme.widenCompoundRanges(in: trainingDays)
     }
 }

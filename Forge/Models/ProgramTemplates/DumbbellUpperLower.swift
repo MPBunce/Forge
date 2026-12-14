@@ -55,5 +55,6 @@ final class DumbbellUpperLowerProgram: ProgramProtocol {
             Self.day(2, "Upper", Self.upper),
             Self.day(3, "Lower", Self.lower),
         ]
+        SetScheme.widenCompoundRanges(in: trainingDays)
     }
 }

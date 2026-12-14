@@ -21,8 +21,12 @@ enum TimedHold {
     static let defaultRange = (low: 30, high: 60)
 
     static func isTimed(_ name: String) -> Bool {
+        overrides[PersonalBests.key(name)] ?? looksLikeHold(name)
+    }
+
+    /// Whether the name is a hold Forge knows, before any choice the lifter has made.
+    static func looksLikeHold(_ name: String) -> Bool {
         let key = PersonalBests.key(name)
-        if let choice = overrides[key] { return choice }
         // "L-Sit" is matched whole, so a barbell sit-up ("barbellsitup") isn't caught.
         return holds.contains { key.contains($0) } || key == "lsit" || key.hasSuffix("lsithold")
     }

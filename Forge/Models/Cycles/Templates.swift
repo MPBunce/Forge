@@ -55,6 +55,7 @@ struct Template: Identifiable, Hashable {
         let usesRanges = !programType.usesTrainingMaxes && programType != .greySkull
         if usesRanges { MovementReps.applyTops(to: trainingDays) }
         ExerciseSwaps.apply(swaps, to: trainingDays, retarget: usesRanges)
+        if usesRanges { MovementReps.applySaved(to: trainingDays) }
         
         // Programs return exact percentages of the training max; round them to loadable weights.
         for set in trainingDays.flatMap({ $0.day }).flatMap({ $0.sets }) {

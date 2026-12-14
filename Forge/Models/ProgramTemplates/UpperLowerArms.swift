@@ -27,8 +27,8 @@ final class UpperLowerArmsProgram: ProgramProtocol {
                 S.lift("Lateral Raises", 3, 12, 15), S.lift("Barbell Curl", 3, 10, 12)
             ]),
             .template(1, "Tue · Lower A", [
-                main("Squat", 3, 5), S.lift("Romanian Deadlift", 3, 8, 10), S.lift("Leg Press", 3, 10, 12),
-                S.lift("Leg Curls", 3, 10, 12), hold("Plank")
+                main("Squat", 3, 5), S.lift("Romanian Deadlift", 3, 8, 10), S.lift("Leg Curls", 3, 10, 12),
+                S.lift("Standing Calf Raise", 3, 12, 15), hold("Plank")
             ]),
             .template(2, "Thu · Upper B", [
                 main("Overhead Press", 3, 5), main("Bench Press (Lighter)", 3, 8),
@@ -37,7 +37,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
             ]),
             .template(3, "Fri · Lower B", [
                 main("Deadlift", 2, 5), main("Squat (Lighter)", 3, 8),
-                S.lift("Bulgarian Split Squat", 3, 8, 12), S.lift("Leg Curls", 3, 10, 12),
+                S.lift("Bulgarian Split Squat", 3, 8, 12), S.lift("Seated Calf Raise", 3, 12, 15),
                 S.lift("Hanging Knee Raise", 3, 10, 15)
             ]),
             .template(4, "Sat · Arms & Shoulders", [
