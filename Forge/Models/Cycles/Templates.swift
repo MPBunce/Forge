@@ -92,6 +92,7 @@ enum ProgramType {
     case pushPullLegs
     case upperLowerFourDay
     case upperLowerFiveDay
+    case upperLowerArms
     case hybridUpperLower
     case dumbbellUpperLower
     case dumbbellFullBody
@@ -108,6 +109,8 @@ enum ProgramType {
             return UpperLowerProgram()
         case .upperLowerFiveDay:
             return FiveDayUpperLowerProgram()
+        case .upperLowerArms:
+            return UpperLowerArmsProgram()
         case .fullBodyThreeDay:
             return FullBodyThreeDayProgram()
         case .fullBodyTwoDay:
@@ -254,6 +257,13 @@ extension Template {
                 description: "Upper Lower plus a third upper day led by incline bench",
                 duration: "5 days",
                 programType: .upperLowerFiveDay
+            ),
+            Template(
+                id: "upper_lower_arms",
+                name: "Upper / Lower + Arms & Shoulders",
+                description: "3×5 main lifts that climb weekly, plus a Saturday pump day",
+                duration: "5 days",
+                programType: .upperLowerArms
             ),
             Template(
                 id: "full_body_three",

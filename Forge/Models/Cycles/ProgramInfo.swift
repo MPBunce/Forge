@@ -34,7 +34,7 @@ extension ProgramType {
         case .greySkull: .beginner
         case .fiveThreeOneBasicProgram, .fiveThreeOneBBBProgram, .nSuns4Days, .nSuns5Days,
              .nSuns6DaysSquat, .nSuns6DaysDeadlift, .candito6Week, .buildingTheMonolith: .strength
-        case .upperLowerFourDay, .upperLowerFiveDay, .fullBodyThreeDay, .fullBodyTwoDay, .pushPullLegs, .arnoldProgram, .menzer: .muscle
+        case .upperLowerFourDay, .upperLowerFiveDay, .upperLowerArms, .fullBodyThreeDay, .fullBodyTwoDay, .pushPullLegs, .arnoldProgram, .menzer: .muscle
         case .dumbbellUpperLower, .dumbbellFullBody: .dumbbells
         case .hybridUpperLower: .runners
         }
@@ -57,6 +57,7 @@ extension ProgramType {
         case .pushPullLegs: "3 or 6 days a week"
         case .upperLowerFourDay: "4–6 days a week · top sets of 3–5"
         case .upperLowerFiveDay: "5 days a week · top sets of 3–5"
+        case .upperLowerArms: "5 days a week · 8 weeks · Mon Tue Thu Fri Sat"
         case .fullBodyThreeDay: "3 days a week · top sets of 3–5"
         case .fullBodyTwoDay: "2 days a week · top sets of 3–5"
         case .hybridUpperLower: "4 days a week · pairs with Hybrid Runs"
@@ -96,6 +97,8 @@ extension ProgramType {
             "Upper and lower twice a week for size and strength. Open each day with the big lifts: add weight every set up to a last set of 3–5 that's a real grinder, and once you get 5, go heavier next time. Then working sets at one weight, then accessories taken to failure. Run it two days on, one off, cycling through the four days, or fit the four into your week."
         case .upperLowerFiveDay:
             "The four-day upper and lower split plus a third upper day led by a heavy incline bench. Same rules: build each big lift to a top set of 3–5, add weight once you hit 5, and take accessories to failure."
+        case .upperLowerArms:
+            "Upper A Monday, Lower A Tuesday, Upper B Thursday, Lower B Friday and an arms & shoulders day Saturday, for 8 weeks. Main lifts (3×5, deadlift 2×5): when you get every rep, add 5 lb to squat and deadlift and 2.5 lb to the upper-body lifts next week. Stalled two weeks running? Take 10% off and build back up. Lighter sets (3×8) are about 85% of that week's main weight. Everything else: leave 1–2 reps in the tank and go up when every set hits the top of the range. Rest 2–3 minutes on main lifts, 1–2 on the rest. Saturday is pump work: lighter weights, controlled reps, short rests; pair a curl with a triceps move to save time."
         case .dumbbellUpperLower:
             "Upper and lower twice a week with dumbbells, a pull-up bar and a bench. Two sets per exercise, both to failure. When both sets hit the top of the range, go up a dumbbell size."
         case .fullBodyThreeDay:
