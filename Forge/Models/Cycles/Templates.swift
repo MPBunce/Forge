@@ -63,7 +63,8 @@ struct Template: Identifiable, Hashable {
                 set.weight = settings.rounding.round(weight)
             }
         }
-        
+        ExerciseOrder.apply(to: trainingDays, program: name)
+
         return Cycles(
             startDate: startDate,
             template: name,

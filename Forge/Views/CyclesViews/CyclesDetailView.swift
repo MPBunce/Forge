@@ -62,6 +62,7 @@ struct CyclesDetailView: View {
         .environment(\.showsRepRanges, cycle.map(Progression.usesRepRanges) ?? false)
         .navigationTitle(cycle?.template ?? "Cycle Detail")
         .navigationBarTitleDisplayMode(.inline)
+
         .navigationDestination(isPresented: $showingPlus) { ForgePlusView() }
         .sheet(item: $swapping) { exercise in
             NavigationStack {
@@ -163,6 +164,12 @@ struct CyclesDetailView: View {
                         let removed = Set(offsets.map { exercises[$0].exerciseIndex })
                         selectedDay.day.removeAll { removed.contains($0.exerciseIndex) }
                     }
+                    .onMove { from, to in
+                        var exercises = sortedExercises(for: selectedDay)
+                        exercises.move(fromOffsets: from, toOffset: to)
+                        selectedDay.reorder(exercises, in: cycle)
+                        try? context.save()
+                    }
                 }
 
                 Section {
@@ -178,9 +185,9 @@ struct CyclesDetailView: View {
                         }
                     }
                 } footer: {
-                    if plus.isActive {
-                        Text("Adds to this day only. Swipe an exercise to remove it. Open an exercise to add sets.")
-                    }
+                    Text(plus.isActive
+                         ? "Adds to this day only. Hold and drag an exercise to move it, swipe to remove it."
+                         : "Hold and drag an exercise to move it. Your order carries into your next cycle.")
                 }
                 .sheet(isPresented: $addingExercise) {
                     NavigationStack {
@@ -263,6 +270,6 @@ struct CyclesDetailView: View {
     }
 
     private func sortedExercises(for day: TrainingDay) -> [Exercise] {
-        day.day.sorted(by: { $0.exerciseIndex < $1.exerciseIndex })
+        day.orderedExercises
     }
 }

@@ -16,7 +16,7 @@ enum WorkoutExport {
         for cycle in cycles.sorted(by: { $0.startDate < $1.startDate }) {
             let unit = cycle.usesKilograms ? "kg" : "lbs"
             for day in cycle.trainingDays.sorted(by: { $0.dayIndex < $1.dayIndex }) {
-                for exercise in day.day.sorted(by: { $0.exerciseIndex < $1.exerciseIndex }) {
+                for exercise in day.orderedExercises {
                     let bodyweight = Bodyweight.isBodyweight(exercise.name)
                     let timed = TimedHold.isTimed(exercise.name)
                     for set in exercise.orderedSets where set.completionStatus != .notStarted {

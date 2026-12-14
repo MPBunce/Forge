@@ -57,6 +57,7 @@ class CustomTemplate {
                 }
             )
         }
+        ExerciseOrder.apply(to: trainingDays, program: name)
         return Cycles(startDate: startDate, template: name, usesKilograms: usesKilograms, trainingDays: trainingDays)
     }
 }

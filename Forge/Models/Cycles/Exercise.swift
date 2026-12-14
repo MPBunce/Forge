@@ -79,7 +79,11 @@ class ExerciseSet {
 
 @Model
 class Exercise {
+    /// The exercise's slot in the program. Swaps are worked out slot by slot, so this
+    /// never changes when the lifter reorders the day; `displayOrder` does.
     var exerciseIndex: Int = 0
+    /// Where the lifter has moved it on the day, or nil for the program's order.
+    var displayOrder: Int? = nil
     var name: String = ""
     var canAlterSets: Bool = true  // Combined add/delete permission
     @Relationship(deleteRule: .cascade, originalName: "sets", inverse: \ExerciseSet.exercise)
@@ -99,12 +103,14 @@ class Exercise {
     
     func copy() -> Exercise {
         let copiedSets = sets.map { $0.copy() }
-        return Exercise(
+        let copy = Exercise(
             exerciseIndex: exerciseIndex,
             name: name,
             canAlterSets: canAlterSets,
             sets: copiedSets
         )
+        copy.displayOrder = displayOrder
+        return copy
     }
     
     /// SwiftData does not preserve the order of to-many relationships, so always read sets through this.
@@ -246,5 +252,63 @@ class TrainingDay {
     
     func markAsCompleted() {
         completedDate = Date()
+    }
+}
+
+extension TrainingDay {
+    /// The day's exercises in the order the lifter does them: their own order if they've
+    /// moved any, otherwise the program's.
+    var orderedExercises: [Exercise] {
+        day.sorted { ($0.displayOrder ?? $0.exerciseIndex, $0.exerciseIndex) < ($1.displayOrder ?? $1.exerciseIndex, $1.exerciseIndex) }
+    }
+
+    /// Puts the exercises in this order, here and on every later day still to do that has
+    /// the same exercises (the same day in later weeks), and remembers it for the program's
+    /// next cycles.
+    func reorder(_ ordered: [Exercise], in cycle: Cycles) {
+        for (position, exercise) in ordered.enumerated() { exercise.displayOrder = position }
+        let names = ordered.map(\.name)
+        for other in cycle.trainingDays where other !== self && other.completedDate == nil && other.dayIndex > dayIndex {
+            other.applyOrder(names)
+        }
+        ExerciseOrder.save(names, program: cycle.template)
+    }
+
+    /// Orders the exercises by name, if the day has exactly these exercises.
+    func applyOrder(_ names: [String]) {
+        guard day.map(\.name).sorted() == names.sorted() else { return }
+        var remaining = day
+        for (position, name) in names.enumerated() {
+            guard let index = remaining.firstIndex(where: { $0.name == name }) else { continue }
+            remaining.remove(at: index).displayOrder = position
+        }
+    }
+}
+
+/// The order the lifter likes a program's days in, so a new cycle of it starts that way.
+/// Kept per program and per set of exercises, which is what makes a day that day.
+enum ExerciseOrder {
+    private static let storeKey = "exerciseOrders"
+
+    private static func key(_ names: [String], program: String) -> String {
+        program + "|" + names.map { $0.lowercased() }.sorted().joined(separator: "|")
+    }
+
+    static func save(_ names: [String], program: String) {
+        var all = UserDefaults.standard.dictionary(forKey: storeKey) as? [String: [String]] ?? [:]
+        all[key(names, program: program)] = names
+        UserDefaults.standard.set(all, forKey: storeKey)
+    }
+
+    static func saved(for day: TrainingDay, program: String) -> [String]? {
+        let all = UserDefaults.standard.dictionary(forKey: storeKey) as? [String: [String]] ?? [:]
+        return all[key(day.day.map(\.name), program: program)]
+    }
+
+    /// A new cycle: days the lifter has reordered before start in their order.
+    static func apply(to days: [TrainingDay], program: String) {
+        for day in days {
+            if let names = saved(for: day, program: program) { day.applyOrder(names) }
+        }
     }
 }
