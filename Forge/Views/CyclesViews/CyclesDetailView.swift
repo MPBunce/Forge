@@ -48,7 +48,7 @@ struct CyclesDetailView: View {
                     if cycle.trainingDays.isEmpty {
                         emptyStateView
                     } else {
-                        DayPager(days: sortedTrainingDays(for: cycle), selected: validSelectedDayIndex) {
+                        DayPager(days: sortedTrainingDays(for: cycle), selected: validSelectedDayIndex, program: cycle.template) {
                             selectedDayIndex = $0
                         }
                         exercisesList(for: cycle)

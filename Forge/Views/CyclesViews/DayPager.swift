@@ -12,6 +12,8 @@ import SwiftData
 struct DayPager: View {
     let days: [TrainingDay]
     let selected: Int
+    /// The program's name, for programs whose weeks each have a job (Candito 6 Week).
+    var program: String? = nil
     let onSelect: (Int) -> Void
 
     @State private var page = 0
@@ -46,13 +48,22 @@ struct DayPager: View {
                         #"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*·\s*"#] {
             if let r = name.range(of: pattern, options: .regularExpression) { name.removeSubrange(r) }
         }
+        // "Lower 1", "Upper 3": the number repeats the day number the pager already shows.
+        if let r = name.range(of: #"^(Upper|Lower) \d+"#, options: .regularExpression) {
+            name.replaceSubrange(r, with: name[r].hasPrefix("Upper") ? "Upper" : "Lower")
+        }
         return name == "Day \(day.dayIndex + 1)" ? "" : name
     }
 
     /// What kind of week a page is, for programs whose weeks differ: 5/3/1's "5s", "3s", "5/3/1"
     /// and "Deload", read from the main lift's locked sets so older cycles get it too.
-    static func weekLabel(_ page: [TrainingDay]) -> String? {
+    static func weekLabel(_ page: [TrainingDay], week: Int = 0, program: String? = nil) -> String? {
         if page.contains(where: { $0.dayName.localizedCaseInsensitiveContains("deload") }) { return "Deload" }
+        // Candito's spreadsheet names each week by its job.
+        if program == "Candito 6 Week" {
+            let jobs = ["Conditioning", "Hypertrophy", "Overload", "Heavy", "Max test", "Deload"]
+            return jobs.indices.contains(week) ? jobs[week] : nil
+        }
         guard let main = page.first?.day.min(by: { $0.exerciseIndex < $1.exerciseIndex }) else { return nil }
         let sets = main.orderedSets
         guard sets.count == 3, sets.allSatisfy({ !$0.isEditable }) else { return nil }
@@ -117,7 +128,7 @@ struct DayPager: View {
                     HStack(spacing: 6) {
                         Text("Week \(page + 1) of \(pages.count)")
                             .font(.subheadline.weight(.semibold))
-                        if let label = Self.weekLabel(current) {
+                        if let label = Self.weekLabel(current, week: min(page, pages.count - 1), program: program) {
                             Text(label)
                                 .font(.caption.weight(.bold))
                                 .padding(.horizontal, 7).padding(.vertical, 2)
