@@ -18,13 +18,15 @@ enum WorkoutExport {
             for day in cycle.trainingDays.sorted(by: { $0.dayIndex < $1.dayIndex }) {
                 for exercise in day.day.sorted(by: { $0.exerciseIndex < $1.exerciseIndex }) {
                     let bodyweight = Bodyweight.isBodyweight(exercise.name)
+                    let timed = TimedHold.isTimed(exercise.name)
                     for set in exercise.orderedSets where set.completionStatus != .notStarted {
                         let weight = Bodyweight.text(set.weight, isBodyweight: bodyweight, empty: "")
                         let result = set.completionStatus == .completedSuccessfully ? "Done" : "Missed"
                         rows.append([
                             (day.completedDate ?? cycle.startDate).formatted(dateFormat),
                             cycle.template, day.displayName, exercise.name,
-                            String(set.setIndex + 1), weight, unit, set.reps.map(String.init) ?? "", result,
+                            String(set.setIndex + 1), weight, unit,
+                            set.reps.map { timed ? "\($0) sec" : String($0) } ?? "", result,
                         ].map(field).joined(separator: ","))
                     }
                 }

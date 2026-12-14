@@ -41,6 +41,9 @@ struct ExerciseDetailView: View {
     @State private var editingNote = false
     @State private var editingRange = false
     @State private var showingPlus = false
+    /// Bumped when the exercise is switched to or from a hold, to redraw.
+    @State private var holdChanges = 0
+    private var isTimed: Bool { _ = holdChanges; return TimedHold.isTimed(exercise?.name ?? "") }
     private var plus = ForgePlus.shared
     /// The best this lift had been before today's sets, to spot a new PB.
     @State var previousBest: PersonalBests.Best?
@@ -73,7 +76,7 @@ struct ExerciseDetailView: View {
                     Button { editingRange = true } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.left.and.right")
-                            Text("\(range.low)–\(range.high) reps")
+                            Text(isTimed ? TimedHold.rangeText(range.low, range.high) : "\(range.low)–\(range.high) reps")
                             Text("Edit").foregroundStyle(.tint)
                         }
                         .font(.subheadline)
@@ -81,7 +84,7 @@ struct ExerciseDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Rep range \(range.low) to \(range.high). Edit")
+                    .accessibilityLabel(isTimed ? "Hold \(range.low) to \(range.high) seconds. Edit" : "Rep range \(range.low) to \(range.high). Edit")
                     .padding(.horizontal)
                     .padding(.bottom, 6)
                 }
@@ -117,6 +120,16 @@ struct ExerciseDetailView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Toggle(isOn: Binding(get: { isTimed }, set: { setTimed($0) })) {
+                        Label("Timed hold", systemImage: "stopwatch")
+                    }
+                } label: {
+                    Image(systemName: isTimed ? "stopwatch.fill" : "ellipsis")
+                }
+                .accessibilityLabel("Exercise options")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     if plus.isActive { editingNote = true } else { showingPlus = true }
                 } label: {
@@ -141,6 +154,7 @@ struct ExerciseDetailView: View {
             }
         }
         .onAppear(perform: loadWeightStep)
+        .sensoryFeedback(.selection, trigger: holdChanges)
         .sheet(isPresented: $showingAddSetSheet) {
             AddSetView { weight, reps in
                 addSet(weight: weight, reps: reps)
@@ -163,7 +177,8 @@ struct ExerciseDetailView: View {
         .environment(\.weightStep, weightStep)
         .environment(\.weightStart, weightStart)
         .environment(\.lastWeight, currentLastWeight)
-        .environment(\.isBodyweight, isBodyweight)
+        .environment(\.isBodyweight, isBodyweight || isTimed)
+        .environment(\.isTimed, isTimed)
         .environment(\.showsRepRanges, progressionMode == .ranges)
         .environment(\.restSeconds, restSeconds)
         .environment(\.barWeight, bar)
@@ -171,4 +186,13 @@ struct ExerciseDetailView: View {
         .safeAreaInset(edge: .bottom) { RestTimerBar() }
     }
 
+
+    /// Counts this exercise in seconds (a plank) or reps, here and wherever it appears.
+    private func setTimed(_ timed: Bool) {
+        guard let exercise else { return }
+        TimedHold.setTimed(exercise.name, timed)
+        TimedHold.convert(exercise, toTimed: timed, ranges: Progression.usesRepRanges(cycle))
+        holdChanges += 1
+        loadWeightStep()
+    }
 }

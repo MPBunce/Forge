@@ -55,6 +55,7 @@ enum PersonalBests {
 
     /// The best successful set for a lift, leaving out `excluding` (the sets being logged now).
     static func best(for name: String, in cycles: [Cycles], excluding: Set<PersistentIdentifier> = []) -> Best? {
+        guard !TimedHold.isTimed(name) else { return nil }
         let lift = key(name)
         let bodyweight = Bodyweight.isBodyweight(name)
         var best: Best?
@@ -79,7 +80,7 @@ enum PersonalBests {
     /// The set that beats `previous`, if any of these does. A lift's first ever session
     /// sets the bar rather than counting as a PB.
     static func newBest(among sets: [ExerciseSet], usesKilograms: Bool, previous: Best?) -> ExerciseSet? {
-        guard let previous else { return nil }
+        guard let previous, !TimedHold.isTimed(sets.first?.exercise?.name ?? "") else { return nil }
         let bodyweight = sets.first.map { Bodyweight.isBodyweight($0.exercise?.name ?? "") } ?? false
         let scored = sets.compactMap { set -> (ExerciseSet, Double)? in
             guard set.completionStatus == .completedSuccessfully,

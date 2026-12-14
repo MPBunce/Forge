@@ -15,7 +15,7 @@ enum Bodyweight {
 
     static func isBodyweight(_ name: String) -> Bool {
         let key = PersonalBests.key(name)
-        return lifts.contains { key.contains($0) } || key == "dip" || key.hasSuffix("dip")
+        return lifts.contains { key.contains($0) } || key == "dip" || key.hasSuffix("dip") || TimedHold.isTimed(name)
     }
 
     /// "BW" or "BW+25", for a set's added weight.

@@ -133,6 +133,7 @@ struct SetDisplayValues: View {
     let set: ExerciseSet
     @Environment(\.isBodyweight) private var isBodyweight
     @Environment(\.showsRepRanges) private var showsRepRanges
+    @Environment(\.isTimed) private var isTimed
     
     var body: some View {
         HStack(spacing: 8) {
@@ -144,7 +145,7 @@ struct SetDisplayValues: View {
                 Text("×")
                     .foregroundColor(.secondary)
                 
-                Text(set.reps.map { "\($0)" } ?? "—")
+                Text(set.reps.map { isTimed ? TimedHold.text($0) : "\($0)" } ?? "—")
                     .fontWeight(.medium)
                     .foregroundColor(set.reps != nil ? .primary : .secondary)
             }
@@ -154,7 +155,8 @@ struct SetDisplayValues: View {
             .fixedSize()
 
             if set.isAmrap {
-                Text(set.amrapTargetReps.map { showsRepRanges ? Progression.rangeText(of: set) : "AMRAP \($0)+" } ?? "AMRAP")
+                Text(isTimed ? (set.amrapTargetReps == nil ? "Hold" : TimedHold.rangeText(of: set))
+                     : set.amrapTargetReps.map { showsRepRanges ? Progression.rangeText(of: set) : "AMRAP \($0)+" } ?? "AMRAP")
                     .font(.caption2)
                     .fontWeight(.medium)
                     .lineLimit(1)

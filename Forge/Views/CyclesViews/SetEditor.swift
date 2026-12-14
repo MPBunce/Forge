@@ -14,6 +14,7 @@ private struct SetEditor: View {
     @Environment(\.weightStart) private var start
     @Environment(\.lastWeight) private var lastWeight
     @Environment(\.isBodyweight) private var isBodyweight
+    @Environment(\.isTimed) private var isTimed
     @Environment(\.barWeight) private var bar
     @Environment(\.smallestPlate) private var smallestPlate
     @AppStorage(PreferenceKeys.showPlates) private var showPlates = true
@@ -25,6 +26,8 @@ private struct SetEditor: View {
     var repsEditable = true
     var repsLabel = "Reps"
     var targetReps: Int? = nil
+    /// The top of a hold's range, for the timer's second buzz.
+    var rangeTop: Int? = nil
     var note: String? = nil
     @State var weight: Double?
     @State var reps: Int?
@@ -49,7 +52,7 @@ private struct SetEditor: View {
                            keyboard: .decimalPad, placeholder: isBodyweight ? "BW" : "—",
                            minus: { adjustWeight(-step) }, plus: { adjustWeight(step) })
                 if isBodyweight, weightEditable {
-                    Text(weightText.isEmpty ? "Bodyweight. Tap + to add weight with a belt or dumbbell."
+                    Text(weightText.isEmpty ? (isTimed ? "Bodyweight. Tap + to add a plate or vest." : "Bodyweight. Tap + to add weight with a belt or dumbbell.")
                                             : "Bodyweight plus \(weightText) \(unit).")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -60,12 +63,16 @@ private struct SetEditor: View {
                 } else if plus.isActive, weightEditable {
                     platesRow
                 }
-                stepperRow(label: repsLabel, text: $repsText, field: .reps, editable: repsEditable,
+                stepperRow(label: isTimed ? "Seconds" : repsLabel, text: $repsText, field: .reps, editable: repsEditable,
                            keyboard: .numberPad,
-                           minus: { adjustReps(-1) }, plus: { adjustReps(1) })
+                           minus: { adjustReps(isTimed ? -5 : -1) }, plus: { adjustReps(isTimed ? 5 : 1) })
+                if isTimed, repsEditable {
+                    HoldTimer(seconds: $repsText, target: targetReps, top: rangeTop)
+                }
                 if let target = targetReps {
                     let done = Int(repsText)
-                    Label(done == nil ? "Target \(target)+ reps" : (done! >= target ? "Target reached" : "Below the \(target)+ target"),
+                    Label(done == nil ? (isTimed ? "Target \(TimedHold.text(target))+" : "Target \(target)+ reps")
+                                      : (done! >= target ? "Target reached" : "Below the \(isTimed ? TimedHold.text(target) : "\(target)")+ target"),
                           systemImage: done == nil ? "target" : (done! >= target ? "checkmark.circle.fill" : "xmark.circle.fill"))
                         .font(.subheadline)
                         .foregroundStyle(done == nil ? Color.secondary : (done! >= target ? Color.green : Color.red))
@@ -84,7 +91,7 @@ private struct SetEditor: View {
                 .disabled(!isValid)
             }
             .padding(20)
-            .navigationTitle(title)
+            .navigationTitle(isTimed && title == "As Many Reps As Possible" ? "Hold" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -96,7 +103,7 @@ private struct SetEditor: View {
                 }
             }
         }
-        .presentationDetents([.height(targetReps == nil ? 340 : 380), .large])
+        .presentationDetents([.height((targetReps == nil ? 340 : 380) + (isTimed && repsEditable ? 70 : 0)), .large])
         .presentationDragIndicator(.visible)
         .onAppear {
             // A set with no weight yet starts on the weight last used for this lift.
@@ -249,6 +256,7 @@ struct EditSetSheetView: View {
                 weight: set.weight,
                 isWeightEditable: set.isEditable,
                 targetReps: set.amrapTargetReps,
+                rangeTop: set.amrapTargetReps == nil ? nil : Progression.top(of: set),
                 onSave: onUpdateAmrap,
                 onCancel: onCancel
             )
@@ -270,21 +278,23 @@ struct EditAmrapSetView: View {
     let weight: Double?
     let isWeightEditable: Bool
     let targetReps: Int?
+    var rangeTop: Int? = nil
     let onSave: (Int?, Double?) -> Void
     let onCancel: () -> Void
 
-    init(initialReps: Int?, weight: Double?, isWeightEditable: Bool, targetReps: Int?, onSave: @escaping (Int?, Double?) -> Void, onCancel: @escaping () -> Void) {
+    init(initialReps: Int?, weight: Double?, isWeightEditable: Bool, targetReps: Int?, rangeTop: Int? = nil, onSave: @escaping (Int?, Double?) -> Void, onCancel: @escaping () -> Void) {
         self.initialReps = initialReps
         self.weight = weight
         self.isWeightEditable = isWeightEditable
         self.targetReps = targetReps
+        self.rangeTop = rangeTop
         self.onSave = onSave
         self.onCancel = onCancel
     }
 
     var body: some View {
         SetEditor(title: "As Many Reps As Possible", confirmTitle: "Save",
-                  weightEditable: isWeightEditable, repsLabel: "Reps done", targetReps: targetReps,
+                  weightEditable: isWeightEditable, repsLabel: "Reps done", targetReps: targetReps, rangeTop: rangeTop,
                   weight: weight, reps: initialReps ?? targetReps,
                   onSave: { w, r in onSave(r, isWeightEditable ? w : weight) }, onCancel: onCancel)
     }

@@ -54,7 +54,7 @@ class nSunsSixDaySquatProgram: ProgramProtocol {
                 .lift("Deadlift", tuesdayDeadlift(deadlift)),
                 .lift("Front Squat", tuesdayFrontSquat(squat)),
                 .accessory("T-Bar Rows", 3, reps: 8),
-                .accessory("Plank", 3, reps: nil),
+                TemplateExercise(name: "Plank", sets: TimedHold.sets(3), canAlterSets: true),
             ]),
             TrainingDay.template(4, "Bench + Close Grip Bench", [
                 .lift("Bench Press", fridayBench(bench)),

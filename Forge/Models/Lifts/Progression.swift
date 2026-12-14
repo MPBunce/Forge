@@ -60,6 +60,8 @@ enum Progression {
     /// (5/3/1 and nSuns main lifts).
     static func mode(for exercise: Exercise?, in cycle: Cycles) -> Mode? {
         if usesRepRanges(cycle) { return .ranges }
+        // Holds always work up through a time range, then add weight, whatever the program.
+        if let exercise, TimedHold.isTimed(exercise.name), exercise.sets.contains(where: { $0.isAmrap }) { return .ranges }
         guard let exercise, exercise.canAlterSets else { return nil }
         return .straight
     }
@@ -170,7 +172,8 @@ enum MovementReps {
 
     /// The movement's usual range, or nil when Forge doesn't recognise it.
     static func range(for name: String) -> (low: Int, high: Int)? {
-        switch kind(of: name) {
+        if TimedHold.isTimed(name) { return TimedHold.defaultRange }
+        return switch kind(of: name) {
         case .heavy: (5, 8)
         case .compound: (8, 15)
         case .isolation: (12, 20)

@@ -82,7 +82,11 @@ extension CyclesDetailView {
     }
     // MARK: - Helper Methods
     private static func setSummary(_ set: ExerciseSet, unit: String, ranges: Bool) -> String {
-        let reps: String? = ranges && set.isAmrap && set.amrapTargetReps != nil
+        let timed = TimedHold.isTimed(set.exercise?.name ?? "")
+        let reps: String? = timed
+            ? (set.isAmrap && set.amrapTargetReps != nil && (ranges || set.completionStatus == .notStarted)
+               ? TimedHold.rangeText(of: set) : set.reps.map(TimedHold.text))
+            : ranges && set.isAmrap && set.amrapTargetReps != nil
             ? "\(Progression.rangeText(of: set)) reps"
             : set.reps.map { "\($0)\(set.isAmrap ? "+" : "") reps" }
         let isBodyweight = Bodyweight.isBodyweight(set.exercise?.name ?? "")

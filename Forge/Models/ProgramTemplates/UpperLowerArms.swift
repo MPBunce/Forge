@@ -19,7 +19,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
         let main = { (name: String, sets: Int, reps: Int) in
             TemplateExercise(name: name, sets: SetScheme.straight(sets, reps: reps), canAlterSets: true)
         }
-        let hold = { (name: String) in TemplateExercise.accessory(name, 3, reps: nil) }
+        let hold = { (name: String) in TemplateExercise(name: name, sets: TimedHold.sets(3), canAlterSets: true) }
         trainingDays = [
             .template(0, "Mon · Upper A", [
                 main("Bench Press", 3, 5), main("Barbell Row", 3, 5),
@@ -28,7 +28,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
             ]),
             .template(1, "Tue · Lower A", [
                 main("Squat", 3, 5), S.lift("Romanian Deadlift", 3, 8, 10), S.lift("Leg Press", 3, 10, 12),
-                S.lift("Leg Curls", 3, 10, 12), S.lift("Standing Calf Raise", 3, 12, 15), hold("Plank (30–60 sec)")
+                S.lift("Leg Curls", 3, 10, 12), hold("Plank")
             ]),
             .template(2, "Thu · Upper B", [
                 main("Overhead Press", 3, 5), main("Bench Press (Lighter)", 3, 8),
@@ -38,7 +38,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
             .template(3, "Fri · Lower B", [
                 main("Deadlift", 2, 5), main("Squat (Lighter)", 3, 8),
                 S.lift("Bulgarian Split Squat", 3, 8, 12), S.lift("Leg Curls", 3, 10, 12),
-                S.lift("Seated Calf Raise", 3, 12, 15), S.lift("Hanging Knee Raise", 3, 10, 15)
+                S.lift("Hanging Knee Raise", 3, 10, 15)
             ]),
             .template(4, "Sat · Arms & Shoulders", [
                 S.lift("Seated Dumbbell Press", 3, 8, 12), S.lift("Lateral Raises", 4, 12, 15),
