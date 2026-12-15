@@ -47,8 +47,8 @@ struct Template: Identifiable, Hashable {
     let duration: String
     let programType: ProgramType
     
-    /// `swaps` renames lifts for this cycle (Forge Plus), keyed by the program's name for each lift.
-    func createCycle(with settings: UserSettings, startDate: Date = Date(), swaps: [String: String] = [:]) -> Cycles {
+    /// `swaps` renames lifts for this cycle (Forge Plus), each on its own day of the program.
+    func createCycle(with settings: UserSettings, startDate: Date = Date(), swaps: [ExerciseSwaps.Slot: String] = [:]) -> Cycles {
         let program = programType.createProgram(with: settings)
         let trainingDays = program.generateDays(with: settings)
         // Rep-range programs give a swapped-in lift its own range (a split squat isn't done like a back squat).

@@ -11,26 +11,26 @@ import SwiftUI
 struct ProgramStartView: View {
     let template: Template
     let settings: UserSettings
-    /// Called with the chosen swaps, keyed by the program's name for each lift.
-    let onStart: ([String: String]) -> Void
+    /// Called with the chosen swaps, each for one day of the program.
+    let onStart: ([ExerciseSwaps.Slot: String]) -> Void
 
-    @State private var swaps: [String: String] = [:]
+    @State private var swaps: [ExerciseSwaps.Slot: String] = [:]
     @State private var showingPlus = false
     @State private var alsoStartRuns = true
     @Environment(\.modelContext) private var context
     private var plus = ForgePlus.shared
 
-    init(template: Template, settings: UserSettings, previousSwaps: [String: String] = [:],
-         onStart: @escaping ([String: String]) -> Void) {
+    init(template: Template, settings: UserSettings, previousSwaps: [ExerciseSwaps.Slot: String] = [:],
+         onStart: @escaping ([ExerciseSwaps.Slot: String]) -> Void) {
         self.template = template
         self.settings = settings
         self.onStart = onStart
         _swaps = State(initialValue: previousSwaps)
     }
 
-    /// The program's lifts, in the order they first appear.
-    private var lifts: [String] {
-        ExerciseSwaps.lifts(in: template.programType.createProgram(with: settings).generateDays(with: settings))
+    /// The program's days and their lifts. A swap changes that day only (and the same day in later weeks).
+    private var days: [(position: Int, name: String, lifts: [String])] {
+        ExerciseSwaps.days(in: template.programType.createProgram(with: settings).generateDays(with: settings))
     }
 
     var body: some View {
@@ -47,25 +47,28 @@ struct ProgramStartView: View {
                 .padding(.vertical, 4)
             }
 
-            Section {
-                ForEach(lifts, id: \.self) { lift in
-                    if plus.isActive {
-                        NavigationLink {
-                            ExerciseSwapPicker(lift: lift, choice: binding(for: lift))
-                        } label: {
-                            liftRow(lift)
+            ForEach(Array(days.enumerated()), id: \.element.position) { i, day in
+                Section {
+                    ForEach(day.lifts, id: \.self) { lift in
+                        let slot = ExerciseSwaps.Slot(day: day.position, lift: lift)
+                        if plus.isActive {
+                            NavigationLink {
+                                ExerciseSwapPicker(lift: lift, choice: binding(for: slot))
+                            } label: {
+                                liftRow(slot)
+                            }
+                        } else {
+                            liftRow(slot)
                         }
-                    } else {
-                        liftRow(lift)
                     }
-                }
-            } header: {
-                Text("Exercises")
-            } footer: {
-                if plus.isActive {
-                    Text(swaps.isEmpty
-                         ? "Tap a lift to swap it for a variation. Sets, reps and weights stay as the program sets them."
-                         : "Sets, reps and weights stay as the program sets them, so check the weights on swapped lifts.")
+                } header: {
+                    Text(day.name)
+                } footer: {
+                    if plus.isActive && i == days.count - 1 {
+                        Text(swaps.isEmpty
+                             ? "Tap a lift to swap it for a variation on that day. Sets, reps and weights stay as the program sets them."
+                             : "Sets, reps and weights stay as the program sets them, so check the weights on swapped lifts.")
+                    }
                 }
             }
 
@@ -117,10 +120,11 @@ struct ProgramStartView: View {
         }
     }
 
-    private func liftRow(_ lift: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(swaps[lift] ?? lift)
-            if let swapped = swaps[lift] {
+    private func liftRow(_ slot: ExerciseSwaps.Slot) -> some View {
+        let lift = slot.lift
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(swaps[slot] ?? lift)
+            if let swapped = swaps[slot] {
                 Text("Instead of \(lift)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -129,10 +133,10 @@ struct ProgramStartView: View {
         }
     }
 
-    private func binding(for lift: String) -> Binding<String> {
+    private func binding(for slot: ExerciseSwaps.Slot) -> Binding<String> {
         Binding(
-            get: { swaps[lift] ?? lift },
-            set: { swaps[lift] = $0 == lift ? nil : $0 }
+            get: { swaps[slot] ?? slot.lift },
+            set: { swaps[slot] = $0 == slot.lift ? nil : $0 }
         )
     }
 }

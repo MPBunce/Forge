@@ -27,7 +27,7 @@ enum ExerciseSwaps {
             .filter { seen.insert($0).inserted }
     }
 
-    /// Renames swapped lifts on every day, keeping any program suffix.
+    /// Renames swapped lifts on each of the given days, keeping any program suffix.
     /// With `retarget`, sets not yet done take the new movement's rep target (rep-range programs);
     /// `program` is a fresh copy of the program, so swapping back restores its own numbers.
     static func apply(_ swaps: [String: String], to days: [TrainingDay],
@@ -47,23 +47,80 @@ enum ExerciseSwaps {
         }
     }
 
+    /// A swap belongs to one day of the program, not to every day with that lift: changing
+    /// Lower A's squat leaves Lower B's lighter squat alone. `day` is the day's place in the
+    /// week (programs that run by the week repeat their days, so the swap follows that day each
+    /// week) or the day itself in programs without weeks.
+    struct Slot: Hashable, Comparable {
+        let day: Int
+        let lift: String
+
+        static func < (a: Slot, b: Slot) -> Bool { (a.day, a.lift) < (b.day, b.lift) }
+    }
+
+    /// Each day's slot position, keyed by `dayIndex`.
+    static func positions(in days: [TrainingDay]) -> [Int: Int] {
+        let sorted = days.sorted { $0.dayIndex < $1.dayIndex }
+        guard sorted.contains(where: { DayPager.week(of: $0) != nil }) else {
+            return Dictionary(sorted.map { ($0.dayIndex, $0.dayIndex) }, uniquingKeysWith: { a, _ in a })
+        }
+        var result: [Int: Int] = [:]
+        for page in DayPager.pages(sorted) {
+            for (i, day) in page.enumerated() { result[day.dayIndex] = i }
+        }
+        return result
+    }
+
+    /// The program's days as the start screen lists them: the first week (or every day in
+    /// programs without weeks), with each lift once per day.
+    static func days(in program: [TrainingDay]) -> [(position: Int, name: String, lifts: [String])] {
+        let sorted = program.sorted { $0.dayIndex < $1.dayIndex }
+        let position = positions(in: sorted)
+        var seenDays = Set<Int>()
+        return sorted.compactMap { day in
+            guard let p = position[day.dayIndex], seenDays.insert(p).inserted else { return nil }
+            var seen = Set<String>()
+            let lifts = day.day.sorted { $0.exerciseIndex < $1.exerciseIndex }
+                .map { split($0.name).base }
+                .filter { seen.insert($0).inserted }
+            let name = DayPager.shortName(day)
+            return (p, name.isEmpty ? "Day \(p + 1)" : name, lifts)
+        }
+    }
+
+    /// Applies slot swaps: each lift is renamed only on days in its slot. `all` is every day of
+    /// the cycle, to place days by week when only some of them are given.
+    static func apply(_ swaps: [Slot: String], to days: [TrainingDay], among all: [TrainingDay]? = nil,
+                      retarget: Bool = false, program: [TrainingDay]? = nil) {
+        guard !swaps.isEmpty else { return }
+        let position = positions(in: all ?? days)
+        for day in days {
+            guard let p = position[day.dayIndex] else { continue }
+            let here = Dictionary(swaps.filter { $0.key.day == p }.map { ($0.key.lift, $0.value) },
+                                  uniquingKeysWith: { a, _ in a })
+            apply(here, to: [day], retarget: retarget, program: program)
+        }
+    }
+
     /// The swaps made in a cycle, worked out by comparing it with a fresh copy of its
-    /// program slot by slot. Keyed by the program's name for each lift, like `apply` takes.
-    /// When a lift was swapped part-way through, the latest day's choice wins.
-    static func made(in cycle: Cycles, template: Template, settings: UserSettings) -> [String: String] {
+    /// program slot by slot. When a lift was swapped part-way through, the latest day's choice wins.
+    static func made(in cycle: Cycles, template: Template, settings: UserSettings) -> [Slot: String] {
         let fresh = template.programType.createProgram(with: settings).generateDays(with: settings)
-        var swaps: [String: String] = [:]
+        let position = positions(in: cycle.trainingDays)
+        var swaps: [Slot: String] = [:]
         for day in cycle.trainingDays.sorted(by: { $0.dayIndex < $1.dayIndex }) {
-            guard let original = fresh.first(where: { $0.dayIndex == day.dayIndex }) else { continue }
+            guard let original = fresh.first(where: { $0.dayIndex == day.dayIndex }),
+                  let p = position[day.dayIndex] else { continue }
             for exercise in day.day {
                 guard let slot = original.day.first(where: { $0.exerciseIndex == exercise.exerciseIndex }) else { continue }
                 let was = split(slot.name).base
                 let now = split(exercise.name).base
+                let key = Slot(day: p, lift: was)
                 if was != now {
-                    swaps[was] = now
-                } else if swaps[was] != nil {
+                    swaps[key] = now
+                } else if swaps[key] != nil {
                     // Swapped back later in the cycle.
-                    swaps[was] = nil
+                    swaps[key] = nil
                 }
             }
         }
@@ -71,7 +128,7 @@ enum ExerciseSwaps {
     }
 
     /// The swaps from the most recent cycle of this program, to start the next one the same way.
-    static func lastUsed(for template: Template, in cycles: [Cycles], settings: UserSettings) -> [String: String] {
+    static func lastUsed(for template: Template, in cycles: [Cycles], settings: UserSettings) -> [Slot: String] {
         guard let latest = cycles
             .filter({ $0.template == template.name })
             .max(by: { $0.startDate < $1.startDate }) else { return [:] }

@@ -179,8 +179,10 @@ struct MovementRepsTests {
         let settings = UserSettings(from: Settings.defaultSettings)
         let template = Template.loadTemplates().first { $0.programType == .fiveThreeOneBasicProgram }!
         let plain = template.createCycle(with: settings)
-        let swapped = template.createCycle(with: settings, swaps: ["Pull Ups": "Dumbbell Curls"])
-        let reps = { (c: Cycles, n: String) in c.trainingDays.flatMap(\.day).first { $0.name == n }?.sets.map(\.reps) }
+        let first = plain.trainingDays.sorted { $0.dayIndex < $1.dayIndex }.first { $0.day.contains { $0.name == "Pull Ups" } }!
+        let p = ExerciseSwaps.positions(in: plain.trainingDays)[first.dayIndex]!
+        let swapped = template.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: p, lift: "Pull Ups"): "Dumbbell Curls"])
+        let reps = { (c: Cycles, n: String) in c.trainingDays.sorted { $0.dayIndex < $1.dayIndex }.flatMap(\.day).first { $0.name == n }?.sets.map(\.reps) }
         #expect(reps(swapped, "Dumbbell Curls") == reps(plain, "Pull Ups"))
     }
 }

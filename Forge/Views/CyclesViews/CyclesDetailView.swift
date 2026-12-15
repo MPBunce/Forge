@@ -228,7 +228,8 @@ struct CyclesDetailView: View {
         return ExerciseSwaps.split(slot.name).base
     }
 
-    /// Renames a lift on the open day and every day not yet done, keeping sets and reps.
+    /// Renames a lift on the open day and, in programs that run by the week, the same day in
+    /// weeks not yet done, keeping sets and reps. Other days with that lift keep theirs.
     private func swap(_ exercise: Exercise, to replacement: String) {
         guard let cycle = selectedCycle else { return }
         let lift = ExerciseSwaps.split(exercise.name).base
@@ -242,9 +243,13 @@ struct CyclesDetailView: View {
             MovementReps.applyTops(to: days)
             return days
         } : nil
-        for day in cycle.trainingDays where day.completedDate == nil || day.dayIndex == validSelectedDayIndex {
-            ExerciseSwaps.apply([lift: name], to: [day], retarget: ranges, program: program)
+        guard let open = exercise.trainingDay else { return }
+        let position = ExerciseSwaps.positions(in: cycle.trainingDays)
+        let days = cycle.trainingDays.filter {
+            $0.dayIndex == open.dayIndex
+                || ($0.completedDate == nil && position[$0.dayIndex] == position[open.dayIndex])
         }
+        ExerciseSwaps.apply([lift: name], to: days, retarget: ranges, program: program)
         try? context.save()
         swapping = nil
     }

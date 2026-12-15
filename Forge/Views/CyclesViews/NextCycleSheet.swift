@@ -172,9 +172,11 @@ struct NextCycleSheet: View {
                 }
                 if !carriedSwaps.isEmpty {
                     Section {
-                        ForEach(carriedSwaps.sorted(by: { $0.key < $1.key }), id: \.key) { was, now in
+                        let names = dayNames
+                        ForEach(carriedSwaps.sorted(by: { $0.key < $1.key }), id: \.key) { slot, now in
                             LabeledContent(now) {
-                                Text("instead of \(was)").foregroundStyle(.secondary)
+                                Text("instead of \(slot.lift)" + (names[slot.day].map { " · \($0)" } ?? ""))
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     } header: {
@@ -223,7 +225,14 @@ struct NextCycleSheet: View {
         }
     }
 
-    private var carriedSwaps: [String: String] {
+    /// The program's day names by slot position, to say which day each swap is on.
+    private var dayNames: [Int: String] {
+        let settings = UserSettings(from: userSettings ?? Settings.defaultSettings)
+        let days = ExerciseSwaps.days(in: template.programType.createProgram(with: settings).generateDays(with: settings))
+        return Dictionary(days.map { ($0.position, $0.name) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    private var carriedSwaps: [ExerciseSwaps.Slot: String] {
         guard let s = userSettings else { return [:] }
         return ExerciseSwaps.lastUsed(for: template, in: cycles, settings: UserSettings(from: s))
     }

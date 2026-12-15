@@ -18,13 +18,17 @@ struct CarryOverTests {
 
     @Test func swapsCarryIntoTheNextCycle() {
         let dumbbell = template(.dumbbellUpperLower)
-        let cycle = dumbbell.createCycle(with: settings, swaps: ["Bulgarian Split Squat": "Reverse Lunges"])
+        let slot = ExerciseSwaps.Slot(day: 1, lift: "Bulgarian Split Squat")
+        let cycle = dumbbell.createCycle(with: settings, swaps: [slot: "Reverse Lunges"])
         let swaps = ExerciseSwaps.made(in: cycle, template: dumbbell, settings: settings)
-        #expect(swaps == ["Bulgarian Split Squat": "Reverse Lunges"])
+        #expect(swaps == [slot: "Reverse Lunges"])
 
         let next = dumbbell.createCycle(with: settings, swaps: swaps)
         let lower = next.trainingDays.first { $0.dayIndex == 1 }!
         #expect(lower.day.first?.name == "Reverse Lunges")
+        // The other lower day isn't linked to it.
+        let otherLower = next.trainingDays.first { $0.dayIndex == 3 }!
+        #expect(otherLower.day.first?.name == "Bulgarian Split Squat")
     }
 
     @Test func noSwapsMeansNothingCarries() {
@@ -39,16 +43,53 @@ struct CarryOverTests {
         // Swapped mid-cycle: only the last two days changed.
         let later = cycle.trainingDays.filter { $0.dayIndex >= 2 }
         ExerciseSwaps.apply(["Pull-up": "Lat Pulldown"], to: later)
-        #expect(ExerciseSwaps.made(in: cycle, template: dumbbell, settings: settings) == ["Pull-up": "Lat Pulldown"])
+        #expect(ExerciseSwaps.made(in: cycle, template: dumbbell, settings: settings)
+                == [ExerciseSwaps.Slot(day: 2, lift: "Pull-up"): "Lat Pulldown"])
+    }
+
+    @Test func aSwapOnOneDayLeavesTheSameLiftOnOtherDays() {
+        // Upper/Lower + Arms: Lower A's squat and Lower B's lighter squat are separate lifts.
+        let arms = template(.upperLowerArms)
+        let cycle = arms.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Front Squat"])
+        let names = { (i: Int) in cycle.trainingDays.first { $0.dayIndex == i }!.day.map(\.name) }
+        #expect(names(1).contains("Front Squat"))
+        #expect(names(3).contains("Squat (Lighter)"))
+        #expect(ExerciseSwaps.made(in: cycle, template: arms, settings: settings)
+                == [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Front Squat"])
+
+        // 4-day Upper/Lower: both lower days have leg curls and calf raises.
+        let ul = template(.upperLowerFourDay)
+        let swapped = ul.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: 3, lift: "Leg Curls"): "Nordic Curls"])
+        let day = { (i: Int) in swapped.trainingDays.first { $0.dayIndex == i }!.day.map(\.name) }
+        #expect(day(1).contains("Leg Curls"))
+        #expect(day(3).contains("Nordic Curls") && !day(3).contains("Leg Curls"))
+    }
+
+    @Test func inWeeklyProgramsASwapFollowsTheSameDayEachWeek() {
+        let wendler = template(.fiveThreeOneBasicProgram)
+        let fresh = wendler.createCycle(with: settings)
+        let positions = ExerciseSwaps.positions(in: fresh.trainingDays)
+        let firstWithPullUps = fresh.trainingDays.sorted { $0.dayIndex < $1.dayIndex }
+            .first { $0.day.contains { $0.name == "Pull Ups" } }!
+        let p = positions[firstWithPullUps.dayIndex]!
+        let cycle = wendler.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: p, lift: "Pull Ups"): "Chin Ups"])
+        for day in cycle.trainingDays {
+            let names = day.day.map(\.name)
+            if positions[day.dayIndex] == p {
+                #expect(!names.contains("Pull Ups"), "\(day.dayName)")
+            }
+        }
+        #expect(cycle.trainingDays.filter { positions[$0.dayIndex] == p }.count > 1)
     }
 
     @Test func lastUsedPicksTheNewestCycleOfThatProgram() {
         let dumbbell = template(.dumbbellUpperLower)
         let old = dumbbell.createCycle(with: settings, startDate: .now.addingTimeInterval(-90 * 86_400),
-                                       swaps: ["Pull-up": "Chin-up"])
-        let newest = dumbbell.createCycle(with: settings, swaps: ["Pull-up": "Lat Pulldown"])
+                                       swaps: [ExerciseSwaps.Slot(day: 0, lift: "Pull-up"): "Chin-up"])
+        let newest = dumbbell.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: 0, lift: "Pull-up"): "Lat Pulldown"])
         let other = template(.greySkull).createCycle(with: settings)
-        #expect(ExerciseSwaps.lastUsed(for: dumbbell, in: [old, newest, other], settings: settings) == ["Pull-up": "Lat Pulldown"])
+        #expect(ExerciseSwaps.lastUsed(for: dumbbell, in: [old, newest, other], settings: settings)
+                == [ExerciseSwaps.Slot(day: 0, lift: "Pull-up"): "Lat Pulldown"])
     }
 
     @Test func newSetsStartFromTheLastWeightUsed() throws {
