@@ -3,8 +3,10 @@
 //  Forge
 //
 //  Upper / Lower + Arms & Shoulders: Mon Upper A, Tue Lower A, Thu Upper B, Fri Lower B,
-//  Sat Arms & Shoulders. Main lifts are straight 3×5 (deadlift 2×5); lighter days are 3×8 at
-//  about 85%; everything else works through a rep range.
+//  Sat Arms & Shoulders. Each upper day pairs a heavy press in one plane with a lighter one in
+//  the other (bench + dumbbell shoulder press, overhead press + dumbbell bench). Main lifts are
+//  straight 3×5 (deadlift 2×5); the lighter squat is 3×8 at about 85%; everything else works
+//  through a rep range.
 //
 
 import Foundation
@@ -23,7 +25,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
         trainingDays = [
             .template(0, "Mon · Upper A", [
                 main("Bench Press", 3, 5), main("Barbell Row", 3, 5),
-                S.lift("Incline Dumbbell Press", 3, 8, 12), S.lift("Lat Pulldowns", 3, 8, 12),
+                S.lift("Dumbbell Shoulder Press", 3, 8, 12), S.lift("Lat Pulldowns", 3, 8, 12),
                 S.lift("Lateral Raises", 3, 12, 15), S.lift("Barbell Curl", 3, 10, 12)
             ]),
             .template(1, "Tue · Lower A", [
@@ -31,7 +33,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
                 S.lift("Standing Calf Raise", 3, 12, 15), hold("Plank")
             ]),
             .template(2, "Thu · Upper B", [
-                main("Overhead Press", 3, 5), main("Bench Press (Lighter)", 3, 8),
+                main("Overhead Press", 3, 5), S.lift("Dumbbell Bench Press", 3, 8, 12),
                 S.lift("Pull-ups", 3, 6, 10), S.lift("Seated Cable Row", 3, 10, 12),
                 S.lift("Face Pulls", 3, 15, 20), S.lift("Tricep Push Downs", 3, 10, 12)
             ]),
