@@ -65,6 +65,30 @@ struct CarryOverTests {
         #expect(day(3).contains("Nordic Curls") && !day(3).contains("Leg Curls"))
     }
 
+    @Test func fiveDayLowerDaysRunCompoundVariationAccessoriesCalvesAbs() {
+        let cycle = template(.upperLowerFiveDay).createCycle(with: settings)
+        let names = { (i: Int) in
+            cycle.trainingDays.first { $0.dayIndex == i }!.day.sorted { $0.exerciseIndex < $1.exerciseIndex }.map(\.name)
+        }
+        #expect(names(1) == ["Squat", "Romanian Deadlift", "Bulgarian Split Squat", "Leg Curls",
+                             "Calf Raises", "Hanging Leg Raises"])
+        #expect(names(3) == ["Deadlift", "Front Squat", "Leg Press", "Leg Curls", "Leg Extensions",
+                             "Calf Raises", "Cable Crunches"])
+        // The 4-day split keeps its lower days as they were.
+        let four = template(.upperLowerFourDay).createCycle(with: settings)
+        #expect(four.trainingDays.first { $0.dayIndex == 1 }!.day.last?.name == "Calf Raises")
+    }
+
+    @Test func aFiveDayCycleFromBeforeAbsShowsNoSwaps() {
+        // A cycle started before the abs slots existed still lines up with the program.
+        let five = template(.upperLowerFiveDay)
+        let cycle = five.createCycle(with: settings)
+        for day in cycle.trainingDays where day.dayIndex == 1 || day.dayIndex == 3 {
+            day.day.removeAll { $0.name == "Hanging Leg Raises" || $0.name == "Cable Crunches" }
+        }
+        #expect(ExerciseSwaps.made(in: cycle, template: five, settings: settings).isEmpty)
+    }
+
     @Test func inWeeklyProgramsASwapFollowsTheSameDayEachWeek() {
         let wendler = template(.fiveThreeOneBasicProgram)
         let fresh = wendler.createCycle(with: settings)

@@ -34,14 +34,17 @@ enum SizeAndStrength {
         ])
     }
 
-    static func lowerSquat(_ index: Int) -> TrainingDay {
+    /// Lower days run: the day's main compound, a variation of the other lower day's
+    /// compound, leg accessories, then calves (and abs, with `abs`). Abs go last so
+    /// cycles started before they were added still line up slot by slot.
+    static func lowerSquat(_ index: Int, abs: String? = nil) -> TrainingDay {
         .template(index, "Lower · Squat", [
             S.lift("Squat", 4, 3, 5),
             S.lift("Romanian Deadlift", 3, 6, 8),
             S.lift("Bulgarian Split Squat", 3, 8, 12),
             S.lift("Leg Curls", 3, 10, 12),
             S.lift("Calf Raises", 3, 12, 15)
-        ])
+        ] + (abs.map { [S.lift($0, 3, 10, 15)] } ?? []))
     }
 
     static func upperPress(_ index: Int) -> TrainingDay {
@@ -56,7 +59,7 @@ enum SizeAndStrength {
         ])
     }
 
-    static func lowerDeadlift(_ index: Int) -> TrainingDay {
+    static func lowerDeadlift(_ index: Int, abs: String? = nil) -> TrainingDay {
         .template(index, "Lower · Deadlift", [
             S.lift("Deadlift", 4, 3, 5),
             S.lift("Front Squat", 3, 6, 8),
@@ -64,7 +67,7 @@ enum SizeAndStrength {
             S.lift("Leg Curls", 3, 6, 8),
             S.lift("Leg Extensions", 3, 10, 12),
             S.lift("Calf Raises", 3, 15, 20)
-        ])
+        ] + (abs.map { [S.lift($0, 3, 10, 15)] } ?? []))
     }
 
     /// The five-day split's third upper day, led by a heavy incline press.
