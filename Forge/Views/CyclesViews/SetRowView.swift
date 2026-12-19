@@ -134,20 +134,44 @@ struct SetDisplayValues: View {
     @Environment(\.isBodyweight) private var isBodyweight
     @Environment(\.showsRepRanges) private var showsRepRanges
     @Environment(\.isTimed) private var isTimed
-    
+    @Environment(\.weightUnit) private var unit
+
+    /// Small gray unit after a number, like the "lbs" in "135 lbs".
+    private func unitLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundColor(.secondary)
+    }
+
+    /// "135 lbs", "BW", "BW+25 lbs", or "Add weight" when an editable set has none yet.
+    @ViewBuilder private var weight: some View {
+        if isBodyweight || set.weight == 0 {
+            Text(Bodyweight.text(set.weight, isBodyweight: isBodyweight))
+                .fontWeight(.medium)
+            if let added = set.weight, added > 0 { unitLabel(unit) }
+        } else if let weight = set.weight {
+            Text(WeightConverter.format(weight))
+                .fontWeight(.medium)
+            unitLabel(unit)
+        } else {
+            Text(set.isEditable ? "Add weight" : "—")
+                .foregroundColor(.secondary)
+        }
+    }
+
     var body: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 4) {
-                Text(Bodyweight.text(set.weight, isBodyweight: isBodyweight))
-                    .fontWeight(.medium)
-                    .foregroundColor(set.weight != nil || isBodyweight ? .primary : .secondary)
-                
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                weight
+
                 Text("×")
                     .foregroundColor(.secondary)
-                
+
                 Text(set.reps.map { isTimed ? TimedHold.text($0) : "\($0)" } ?? "—")
                     .fontWeight(.medium)
                     .foregroundColor(set.reps != nil ? .primary : .secondary)
+                // Holds already read as time ("30s"), so only reps get a unit.
+                if !isTimed { unitLabel(set.reps == 1 ? "rep" : "reps") }
             }
             .font(.body)
             .monospacedDigit()
