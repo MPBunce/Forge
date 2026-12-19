@@ -5,8 +5,9 @@
 //  Upper / Lower + Arms & Shoulders: Mon Upper A, Tue Lower A, Thu Upper B, Fri Lower B,
 //  Sat Arms & Shoulders. Each upper day pairs a heavy press in one plane with a lighter one in
 //  the other (bench + dumbbell shoulder press, overhead press + dumbbell bench). Main lifts are
-//  straight 3×5 (deadlift 2×5); the lighter squat is 3×8 at about 85%; everything else works
-//  through a rep range.
+//  straight 3×5 (deadlift 2×5). Each lower day follows its main lift with a variation of the
+//  other day's (Romanian deadlift on squat day, front squat 3×8 on deadlift day); everything
+//  else works through a rep range.
 //
 
 import Foundation
@@ -38,7 +39,7 @@ final class UpperLowerArmsProgram: ProgramProtocol {
                 S.lift("Face Pulls", 3, 15, 20), S.lift("Tricep Push Downs", 3, 10, 12)
             ]),
             .template(3, "Fri · Lower B", [
-                main("Deadlift", 2, 5), main("Squat (Lighter)", 3, 8),
+                main("Deadlift", 2, 5), main("Front Squat", 3, 8),
                 S.lift("Bulgarian Split Squat", 3, 8, 12), S.lift("Seated Calf Raise", 3, 12, 15),
                 S.lift("Hanging Knee Raise", 3, 10, 15)
             ]),

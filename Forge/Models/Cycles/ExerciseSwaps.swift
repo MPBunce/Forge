@@ -102,6 +102,11 @@ enum ExerciseSwaps {
         }
     }
 
+    /// Lifts a program has since renamed, keyed by the old full name. A cycle started before the
+    /// change still has the old lift, which isn't a swap the lifter made. Upper/Lower + Arms'
+    /// Lower B used to have "Squat (Lighter)" where it now has "Front Squat".
+    static let renamed = ["Squat (Lighter)": "Front Squat"]
+
     /// The swaps made in a cycle, worked out by comparing it with a fresh copy of its
     /// program slot by slot. When a lift was swapped part-way through, the latest day's choice wins.
     static func made(in cycle: Cycles, template: Template, settings: UserSettings) -> [Slot: String] {
@@ -114,7 +119,7 @@ enum ExerciseSwaps {
             for exercise in day.day {
                 guard let slot = original.day.first(where: { $0.exerciseIndex == exercise.exerciseIndex }) else { continue }
                 let was = split(slot.name).base
-                let now = split(exercise.name).base
+                let now = split(renamed[exercise.name] ?? exercise.name).base
                 let key = Slot(day: p, lift: was)
                 if was != now {
                     swaps[key] = now

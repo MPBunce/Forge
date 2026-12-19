@@ -48,14 +48,14 @@ struct CarryOverTests {
     }
 
     @Test func aSwapOnOneDayLeavesTheSameLiftOnOtherDays() {
-        // Upper/Lower + Arms: Lower A's squat and Lower B's lighter squat are separate lifts.
+        // Upper/Lower + Arms: Lower A's squat and Lower B's front squat are separate lifts.
         let arms = template(.upperLowerArms)
-        let cycle = arms.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Front Squat"])
+        let cycle = arms.createCycle(with: settings, swaps: [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Safety Bar Squat"])
         let names = { (i: Int) in cycle.trainingDays.first { $0.dayIndex == i }!.day.map(\.name) }
-        #expect(names(1).contains("Front Squat"))
-        #expect(names(3).contains("Squat (Lighter)"))
+        #expect(names(1).contains("Safety Bar Squat"))
+        #expect(names(3).contains("Front Squat"))
         #expect(ExerciseSwaps.made(in: cycle, template: arms, settings: settings)
-                == [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Front Squat"])
+                == [ExerciseSwaps.Slot(day: 1, lift: "Squat"): "Safety Bar Squat"])
 
         // 4-day Upper/Lower: both lower days have leg curls and calf raises.
         let ul = template(.upperLowerFourDay)
@@ -63,6 +63,24 @@ struct CarryOverTests {
         let day = { (i: Int) in swapped.trainingDays.first { $0.dayIndex == i }!.day.map(\.name) }
         #expect(day(1).contains("Leg Curls"))
         #expect(day(3).contains("Nordic Curls") && !day(3).contains("Leg Curls"))
+    }
+
+    @Test func armsLowerBRunsDeadliftThenFrontSquat() {
+        let arms = template(.upperLowerArms)
+        let lowerB = { (cycle: Cycles) in
+            cycle.trainingDays.first { $0.dayIndex == 3 }!.day.sorted { $0.exerciseIndex < $1.exerciseIndex }
+        }
+        let cycle = arms.createCycle(with: settings)
+        #expect(lowerB(cycle).prefix(2).map(\.name) == ["Deadlift", "Front Squat"])
+
+        // A cycle started before the change still says "Squat (Lighter)": not a swap.
+        lowerB(cycle)[1].name = "Squat (Lighter)"
+        #expect(ExerciseSwaps.made(in: cycle, template: arms, settings: settings).isEmpty)
+
+        // But a lifter's own swap of the old lift still carries, without the old tag.
+        lowerB(cycle)[1].name = "Safety Bar Squat (Lighter)"
+        #expect(ExerciseSwaps.made(in: cycle, template: arms, settings: settings)
+                == [ExerciseSwaps.Slot(day: 3, lift: "Front Squat"): "Safety Bar Squat"])
     }
 
     @Test func fiveDayLowerDaysRunCompoundVariationAccessoriesCalvesAbs() {
