@@ -1,0 +1,97 @@
+package com.mpbunce.forge
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import com.mpbunce.forge.ui.CycleDetailScreen
+import com.mpbunce.forge.ui.CyclesScreen
+import com.mpbunce.forge.ui.ForgeTheme
+import com.mpbunce.forge.ui.LiftScreen
+import com.mpbunce.forge.ui.NewCycleScreen
+import com.mpbunce.forge.ui.ProgressScreen
+import com.mpbunce.forge.ui.SettingsScreen
+import com.mpbunce.forge.ui.SummaryDialog
+import com.mpbunce.forge.ui.TodayScreen
+import com.mpbunce.forge.ui.WorkoutScreen
+
+class MainActivity : ComponentActivity() {
+    private val vm: AppViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { ForgeTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(vm) } } }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Root(vm: AppViewModel) {
+    val top = vm.screens.lastOrNull()
+    BackHandler(enabled = top != null) { vm.back() }
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(vm.message) {
+        val m = vm.message ?: return@LaunchedEffect
+        snackbar.showSnackbar(m); vm.message = null
+    }
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Forge", fontWeight = FontWeight.Bold) },
+                    actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, "Settings") } },
+                )
+            },
+            bottomBar = {
+                NavigationBar {
+                    Tab.values().forEach { t ->
+                        NavigationBarItem(selected = vm.tab == t, onClick = { vm.tab = t }, icon = { Text(t.icon) }, label = { Text(t.title) })
+                    }
+                }
+            },
+        ) { pad ->
+            Box(Modifier.padding(pad)) {
+                when (vm.tab) {
+                    Tab.Today -> TodayScreen(vm)
+                    Tab.Cycles -> CyclesScreen(vm)
+                    Tab.Progress -> ProgressScreen(vm)
+                }
+            }
+        }
+        if (top != null) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when (top) {
+                is Screen.Workout -> WorkoutScreen(vm, top)
+                is Screen.CycleDetail -> CycleDetailScreen(vm, top.cycleId)
+                is Screen.Lift -> LiftScreen(vm, top.name)
+                Screen.NewCycle -> NewCycleScreen(vm)
+                Screen.Settings -> SettingsScreen(vm)
+            }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        SummaryDialog(vm)
+    }
+}
