@@ -1,6 +1,8 @@
 package com.mpbunce.forge
 
+import android.Manifest
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -30,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.mpbunce.forge.ui.CycleDetailScreen
 import com.mpbunce.forge.ui.CyclesScreen
+import com.mpbunce.forge.ui.DailyWorkScreen
+import com.mpbunce.forge.ui.GoalFormScreen
 import com.mpbunce.forge.ui.ForgeTheme
 import com.mpbunce.forge.ui.LiftScreen
 import com.mpbunce.forge.ui.NewCycleScreen
@@ -41,9 +45,13 @@ import com.mpbunce.forge.ui.WorkoutScreen
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
+    private val stepPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshSteps() }
+
+    override fun onResume() { super.onResume(); vm.onResume() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        vm.askForSteps = { stepPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION) }
         setContent { ForgeTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(vm) } } }
     }
 }
@@ -88,6 +96,8 @@ private fun Root(vm: AppViewModel) {
                 is Screen.CycleDetail -> CycleDetailScreen(vm, top.cycleId)
                 is Screen.Lift -> LiftScreen(vm, top.name)
                 Screen.NewCycle -> NewCycleScreen(vm)
+                Screen.DailyWork -> DailyWorkScreen(vm)
+                Screen.EditGoal -> GoalFormScreen(vm)
                 Screen.Settings -> SettingsScreen(vm)
             }
         }

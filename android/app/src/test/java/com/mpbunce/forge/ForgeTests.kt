@@ -202,3 +202,139 @@ class LiftTests {
         s.cycleStatus(); assertEquals(SetStatus.NotStarted, s.status)
     }
 }
+
+class DailyWorkTests {
+    private fun item(m: DailyWorkMethod, reps: Int, sets: Int = 5) = DailyWorkItem().also { it.method = m; it.reps = reps; it.setCount = sets }
+
+    @Test fun targetsPerMethod() {
+        assertEquals(50, item(DailyWorkMethod.TotalReps, 50).dailyTarget)
+        assertEquals(55, item(DailyWorkMethod.Ladder, 10).dailyTarget)
+        assertEquals(50, item(DailyWorkMethod.Sets, 10, 5).dailyTarget)
+    }
+
+    @Test fun prescriptionsRead() {
+        assertEquals("50 reps across the day", item(DailyWorkMethod.TotalReps, 50).prescription)
+        assertEquals("Ladder 1 to 10 (55 reps)", item(DailyWorkMethod.Ladder, 10).prescription)
+        assertEquals("5 × 10", item(DailyWorkMethod.Sets, 10, 5).prescription)
+    }
+
+    @Test fun quickAddIsASetOrAChunk() {
+        assertEquals(10, item(DailyWorkMethod.TotalReps, 50).quickAddAmount)
+        assertEquals(5, item(DailyWorkMethod.TotalReps, 25).quickAddAmount)
+        assertEquals(1, item(DailyWorkMethod.TotalReps, 3).quickAddAmount)
+        assertEquals(10, item(DailyWorkMethod.Sets, 10).quickAddAmount)
+    }
+
+    @Test fun switchingMethodKeepsTheDaysTotal() {
+        assertEquals(10, DailyWorkMethod.Sets.repsKeepingTotalOf(DailyWorkMethod.TotalReps, 50, 5))
+        assertEquals(10, DailyWorkMethod.Ladder.repsKeepingTotalOf(DailyWorkMethod.TotalReps, 55, 5))
+        assertEquals(55, DailyWorkMethod.TotalReps.repsKeepingTotalOf(DailyWorkMethod.Ladder, 10, 5))
+        assertEquals(1, DailyWorkMethod.Ladder.repsKeepingTotalOf(DailyWorkMethod.TotalReps, 1, 5))
+    }
+
+    @Test fun unknownMethodFallsBackToTotalReps() {
+        assertEquals(DailyWorkMethod.TotalReps, DailyWorkMethod.from("nope"))
+        assertEquals(DailyWorkMethod.Ladder, DailyWorkMethod.from("Ladder"))
+    }
+}
+
+class StepTests {
+    @Test fun firstReadingStartsTheDayAtZero() {
+        val s = StepTracker.update(StepState(), 5000, 100)
+        assertEquals(0, s.today)
+        assertEquals(120, StepTracker.update(s, 5120, 100).today)
+    }
+
+    @Test fun anIdleReadingChangesNothing() {
+        val s = StepTracker.update(StepTracker.update(StepState(), 500, 7), 800, 7)
+        assertEquals(300, StepTracker.update(s, 800, 7).today)
+    }
+
+    @Test fun nextDayCountsStepsSinceTheLastLook() {
+        val d1 = StepTracker.update(StepTracker.update(StepState(), 1000, 10), 4000, 10)   // 3000 today
+        val d2 = StepTracker.update(d1, 4600, 11)                                          // 600 since last look
+        assertEquals(600, d2.today)
+        assertEquals(1100, StepTracker.update(d2, 5100, 11).today)
+    }
+
+    @Test fun aLongGapStartsFromZero() {
+        val d1 = StepTracker.update(StepState(), 1000, 10)
+        assertEquals(0, StepTracker.update(d1, 9000, 14).today)
+    }
+
+    @Test fun aRebootKeepsWhatWasAlreadyCounted() {
+        val before = StepTracker.update(StepTracker.update(StepState(), 10000, 20), 12500, 20)   // 2500
+        val after = StepTracker.update(before, 300, 20)                                            // counter restarted
+        assertEquals(2800, after.today)
+        assertEquals(2900, StepTracker.update(after, 400, 20).today)
+    }
+
+    @Test fun historyRoundTripsAndFillsAWeek() {
+        val m = mapOf(98L to 4000, 100L to 8000)
+        val text = StepHistory.encode(m, 100)
+        assertEquals(m, StepHistory.decode(text))
+        assertEquals(listOf(0, 0, 0, 0, 4000, 0, 8000), StepHistory.week(m, 100))
+        assertTrue(StepHistory.decode("garbage;x:y").isEmpty())
+    }
+
+    @Test fun oldDaysAreDroppedFromStorage() {
+        val text = StepHistory.encode(mapOf(1L to 5, 100L to 6), 100)
+        assertEquals(mapOf(100L to 6), StepHistory.decode(text))
+    }
+}
+
+class GoalTests {
+    private fun cycle(vararg lifts: Triple<String, Double, Int>, kg: Boolean = false, done: Boolean = true): Cycle {
+        val c = Cycle().also { it.usesKilograms = kg }
+        val d = TrainingDay().also { it.completedDate = if (done) 1_000L else null }
+        lifts.forEach { (name, w, r) ->
+            val e = Exercise().also { it.name = name }
+            e.sets.add(ExSet().also { it.weight = w; it.reps = r; it.status = SetStatus.Done })
+            d.exercises.add(e)
+        }
+        c.days.add(d); return c
+    }
+
+    @Test fun programNamesMatchTheirLift() {
+        assertTrue(Goals.matches("Bench Press", "Bench")); assertTrue(Goals.matches("Bench Press", "Bench Press (Lighter)"))
+        assertTrue(Goals.matches("Overhead Press", "Press")); assertFalse(Goals.matches("Squat", "Front Squat Hold"))
+    }
+
+    @Test fun bestSetIsTheHeaviestDoneSetInPounds() {
+        val cs = listOf(cycle(Triple("Squat", 100.0, 5), kg = true), cycle(Triple("Squat", 200.0, 3)))
+        assertEquals(220.462, Goals.bestSet("Squat", cs)!!.lbs, 0.01)
+    }
+
+    @Test fun unfinishedSetsDoNotCount() {
+        val c = cycle(Triple("Squat", 300.0, 5)); c.days[0].exercises[0].sets[0].status = SetStatus.Failed
+        assertNull(Goals.bestSet("Squat", listOf(c)))
+    }
+
+    @Test fun liftGoalsTickWhenReachedAndOnlyOnce() {
+        val g = Goal().also { it.text = "225lbs Bench"; it.autoLift = "Bench Press"; it.targetLbs = 225.0 }
+        assertTrue(Goals.reached(listOf(g), listOf(cycle(Triple("Bench", 215.0, 3)))).isEmpty())
+        assertEquals(1, Goals.reached(listOf(g), listOf(cycle(Triple("Bench", 225.0, 1)))).size)
+        g.isCompleted = true
+        assertTrue(Goals.reached(listOf(g), listOf(cycle(Triple("Bench", 300.0, 1)))).isEmpty())
+    }
+
+    @Test fun totalNeedsAllThreeLifts() {
+        val g = Goal().also { it.autoLift = Goals.TOTAL; it.targetLbs = 500.0 }
+        assertTrue(Goals.reached(listOf(g), listOf(cycle(Triple("Squat", 600.0, 1)))).isEmpty())
+        assertEquals(1, Goals.reached(listOf(g), listOf(cycle(Triple("Squat", 200.0, 1), Triple("Bench", 100.0, 1), Triple("Deadlift", 250.0, 1)))).size)
+    }
+
+    @Test fun handGoalsNeverAutoTick() {
+        assertTrue(Goals.reached(listOf(Goal().also { it.text = "Sub 6-minute mile" }), listOf(cycle(Triple("Squat", 999.0, 1)))).isEmpty())
+    }
+
+    @Test fun defaultsCoverTheStarterGoals() {
+        val d = Goals.defaults()
+        assertEquals(8, d.size); assertEquals(5, d.count { it.isAutoTracked }); assertEquals((0 until 8).toList(), d.map { it.sortOrder })
+    }
+
+    @Test fun chartPointsAreEstimatedMaxPerFinishedWorkout() {
+        val p = LiftChart.points("Squat", listOf(cycle(Triple("Squat", 100.0, 5)), cycle(Triple("Squat", 500.0, 5), done = false)), false)
+        assertEquals(1, p.size); assertEquals(100 * (1 + 5 / 30.0), p[0].oneRepMax, 0.01)
+    }
+}

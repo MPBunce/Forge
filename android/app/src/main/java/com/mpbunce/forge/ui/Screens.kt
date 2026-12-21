@@ -43,8 +43,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private fun date(ms: Long): String = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
-private val bottomSpace = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)
+internal fun date(ms: Long): String = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+internal val bottomSpace = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)
 
 @Composable
 fun TodayScreen(vm: AppViewModel) {
@@ -78,6 +78,8 @@ fun TodayScreen(vm: AppViewModel) {
                 KeyRow("Workouts this week", doneThisWeek.toString())
             }
         }
+        StepsCard(vm)
+        DailyWorkCard(vm)
         val recent = cycles.flatMap { it.days }.filter { it.completedDate != null }.sortedByDescending { it.completedDate }.take(5)
         if (recent.isNotEmpty()) Card {
             SectionLabel("Recent workouts")
@@ -176,7 +178,12 @@ fun ProgressScreen(vm: AppViewModel) {
     val cycles by vm.cycles.collectAsState()
     val lifts = remember(cycles) { PersonalBests.lifts(cycles).mapNotNull { n -> PersonalBests.best(n, cycles)?.let { n to it } } }
         .sortedByDescending { it.second.estimatedMax }
+    var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("Charts") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Chips(listOf("Charts", "Goals", "Bests"), section, { it }, onSelect = { section = it })
+        if (section == "Charts") ChartsSection(vm)
+        if (section == "Goals") GoalsSection(vm)
+        if (section == "Bests") {
         SectionLabel("Personal bests")
         if (lifts.isEmpty()) Caption("Log some sets and your best lifts show up here.")
         lifts.forEach { (name, b) ->
@@ -187,6 +194,7 @@ fun ProgressScreen(vm: AppViewModel) {
                 }
                 Caption("Estimated max ${WeightConverter.format(Math.rint(if (b.usesKilograms) WeightConverter.lbsToKg(b.estimatedMax) else b.estimatedMax))} ${if (b.usesKilograms) "kg" else "lbs"}")
             }
+        }
         }
     }
 }
@@ -242,6 +250,10 @@ fun SettingsScreen(vm: AppViewModel) {
                 Chips(if (s.usesKilograms) WeightRounding.plateOptionsKg else WeightRounding.plateOptionsLbs, s.smallestPlate, { text(it) + " " + s.unit }, onSelect = {
                     vm.updateSettings(if (s.usesKilograms) s.copy(smallestPlateKg = it) else s.copy(smallestPlateLbs = it))
                 })
+            }
+            Card {
+                SectionLabel("Daily step goal")
+                Chips(listOf(5_000, 7_500, 10_000, 12_500, 15_000), vm.stepGoal, { "%,d".format(it) }, onSelect = { vm.saveStepGoal(it) })
             }
             Card {
                 SectionLabel("Rest timer")

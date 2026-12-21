@@ -20,8 +20,10 @@ Set the SDK path in `local.properties` (`sdk.dir=...`, git-ignored). The debug A
 - Last weight used carries into the next session; double progression ("hit the top of the range, add weight next time").
 - Personal bests by estimated one-rep max (Epley), bodyweight and timed-hold handling, new-PB detection when a workout is finished.
 - Plate calculator and warm-up ramp, rest timer (+30s / skip), kg/lbs per cycle, bar and plate settings.
-- Progress tab with per-lift history. 22 unit tests (rounding, programs, progression, PBs, last weight, plates, warm-ups).
+- Progress tab: estimated-1RM line charts per lift, strength goals (starter goals that tick themselves off from logged sets, plus your own), personal bests and per-lift history.
+- Today tab: **Daily work** (presets or custom exercises; total-reps, ladder and sets methods; quick-add and exact logging; reorder and remove) and a **Steps** card with a daily goal (setting) and a 7-day chart. Steps use the phone's own step sensor (activity-recognition permission); a day's count is the counter minus where it stood when the day began. The emulator has no step sensor, so the steps path is covered by unit tests only, not run on a device.
+- 42 unit tests (rounding, programs, progression, PBs, last weight, plates, warm-ups, daily work, steps, goals).
 
 ## Not ported (yet)
 
-The other 14 programs (nSuns, Candito, Monolith, Arnold, Menzer, Upper/Lower variants, dumbbell programs), exercise swaps and custom templates, next-cycle training-max suggestions, running plans and race results, stretching, daily work and challenges, step counter, goals and streak badges, workout export, Forge Plus (purchase), Health import, home-screen widgets and Live Activity, demo data and iCloud sync.
+The other 14 programs (nSuns, Candito, Monolith, Arnold, Menzer, Upper/Lower variants, dumbbell programs), exercise swaps and custom templates, next-cycle training-max suggestions, running plans and race results, stretching, challenges, the activity grids, streak badges and running goals, workout export, Forge Plus (purchase), Health import, home-screen widgets and Live Activity, demo data and iCloud sync.

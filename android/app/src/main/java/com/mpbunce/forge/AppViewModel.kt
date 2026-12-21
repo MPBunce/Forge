@@ -1,13 +1,29 @@
 package com.mpbunce.forge
 
 import android.app.Application
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Build
+import java.time.LocalDate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mpbunce.forge.core.Cycle
+import com.mpbunce.forge.core.Goal
+import com.mpbunce.forge.core.Goals
+import com.mpbunce.forge.core.DailyWorkEntry
+import com.mpbunce.forge.core.DailyWorkItem
+import com.mpbunce.forge.core.DailyWorkMethod
+import com.mpbunce.forge.core.StepHistory
+import com.mpbunce.forge.core.StepState
+import com.mpbunce.forge.core.StepTracker
 import com.mpbunce.forge.core.ExSet
 import com.mpbunce.forge.core.Exercise
 import com.mpbunce.forge.core.LastWeight
@@ -35,6 +51,8 @@ sealed interface Screen {
     data class CycleDetail(val cycleId: Long) : Screen
     data class Lift(val name: String) : Screen
     object NewCycle : Screen
+    object DailyWork : Screen
+    object EditGoal : Screen
     object Settings : Screen
 }
 
@@ -54,6 +72,129 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** When the current rest ends (epoch ms), or 0. */
     var restEnd by mutableStateOf(0L)
     var restTotal by mutableStateOf(0)
+
+    // ---- Progress: goals ----
+
+    val goals: StateFlow<List<Goal>> = dao.goals().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** The goal being edited by the goal form; null for a new one. */
+    var editingGoal: Goal? = null
+
+    /** First visit: seed the starter goals. Every visit: tick off lift goals the logged sets have reached. */
+    fun syncGoals() {
+        viewModelScope.launch {
+            if (dao.goalCount() == 0) Goals.defaults().forEach { dao.insert(it) }
+            else Goals.reached(goals.value, cycles.value).forEach { (g, date) -> g.isCompleted = true; g.completionDate = date; dao.update(g) }
+        }
+    }
+
+    fun saveGoal(goal: Goal?, text: String, lift: String?, targetLbs: Double?) {
+        viewModelScope.launch {
+            val g = goal ?: Goal().also { it.sortOrder = goals.value.size }
+            g.text = text.trim(); g.autoLift = if (targetLbs != null) lift else null; g.targetLbs = if (lift != null) targetLbs else null
+            if (g.id == 0L) dao.insert(g) else dao.update(g)
+        }
+    }
+
+    fun toggleGoal(g: Goal) {
+        viewModelScope.launch { g.isCompleted = !g.isCompleted; g.completionDate = if (g.isCompleted) System.currentTimeMillis() else null; dao.update(g) }
+    }
+
+    fun deleteGoal(g: Goal) { viewModelScope.launch { dao.delete(g) } }
+
+    // ---- Today: daily work and steps ----
+
+    /** Today as an epoch day; refreshed when the app comes back, so logs roll over at midnight. */
+    var today by mutableStateOf(LocalDate.now().toEpochDay())
+
+    val dailyItems: StateFlow<List<DailyWorkItem>> = dao.dailyItems().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val dailyEntries: StateFlow<List<DailyWorkEntry>> = dao.dailyEntries().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun addDailyItem(name: String, method: DailyWorkMethod, reps: Int, setCount: Int) {
+        viewModelScope.launch {
+            dao.insert(DailyWorkItem().also {
+                it.name = name.trim(); it.method = method; it.reps = reps; it.setCount = setCount
+                it.sortOrder = dailyItems.value.size; it.createdAt = System.currentTimeMillis()
+            })
+        }
+    }
+
+    fun saveDailyItem(item: DailyWorkItem, name: String, method: DailyWorkMethod, reps: Int, setCount: Int) {
+        viewModelScope.launch { item.name = name.trim(); item.method = method; item.reps = reps; item.setCount = setCount; dao.update(item) }
+    }
+
+    fun deleteDailyItem(item: DailyWorkItem) {
+        viewModelScope.launch { dao.deleteEntriesOf(item.id); dao.delete(item) }
+    }
+
+    /** Swaps an item with its neighbour: -1 moves it up the list, +1 down. */
+    fun moveDailyItem(item: DailyWorkItem, delta: Int) {
+        val list = dailyItems.value
+        val i = list.indexOfFirst { it.id == item.id }
+        val j = i + delta
+        if (i < 0 || j !in list.indices) return
+        val reordered = list.toMutableList().also { it[i] = list[j]; it[j] = list[i] }
+        viewModelScope.launch {
+            // Renumber the whole list, so older rows that shared an order still end up in the order shown.
+            reordered.forEachIndexed { index, it -> if (it.sortOrder != index) { it.sortOrder = index; dao.update(it) } }
+        }
+    }
+
+    fun dailyReps(item: DailyWorkItem): Int = dailyEntries.value.firstOrNull { it.itemId == item.id && it.day == today }?.reps ?: 0
+
+    fun setDailyReps(item: DailyWorkItem, total: Int) {
+        val reps = total.coerceIn(0, 10_000)
+        viewModelScope.launch {
+            val existing = dao.dailyEntry(item.id, today)
+            when {
+                existing != null -> { existing.reps = reps; dao.update(existing) }
+                reps > 0 -> dao.insert(DailyWorkEntry().also { it.itemId = item.id; it.day = today; it.reps = reps })
+            }
+        }
+    }
+
+    enum class StepStatus { Unknown, NeedsPermission, NoSensor, Ready }
+
+    var stepStatus by mutableStateOf(StepStatus.Unknown)
+    var stepsToday by mutableStateOf(0)
+    var stepWeek by mutableStateOf(List(7) { 0 })
+    var stepGoal by mutableStateOf(sp.getInt("stepGoal", 10_000))
+    /** Set by the activity: shows the system permission prompt for step counting. */
+    var askForSteps: (() -> Unit)? = null
+
+    fun saveStepGoal(goal: Int) { stepGoal = goal.coerceIn(1000, 100_000); sp.edit().putInt("stepGoal", stepGoal).apply() }
+
+    fun onResume() { today = LocalDate.now().toEpochDay(); refreshSteps() }
+
+    /** Reads the phone's step counter once and folds it into today's total. */
+    fun refreshSteps() {
+        val ctx = getApplication<Application>()
+        val sensors = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        if (sensor == null) { stepStatus = StepStatus.NoSensor; return }
+        if (Build.VERSION.SDK_INT >= 29 && ctx.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
+            stepStatus = StepStatus.NeedsPermission; return
+        }
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                sensors.unregisterListener(this)
+                applyStepReading(event.values[0].toLong())
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+
+    private fun applyStepReading(reading: Long) {
+        val day = LocalDate.now().toEpochDay()
+        val prev = StepState(sp.getLong("stepDay", -1), sp.getLong("stepBase", 0), sp.getLong("stepLast", -1), sp.getInt("stepToday", 0))
+        val next = StepTracker.update(prev, reading, day)
+        val history = StepHistory.decode(sp.getString("stepHist", null)).toMutableMap().also { it[day] = next.today }
+        sp.edit().putLong("stepDay", next.day).putLong("stepBase", next.baseline).putLong("stepLast", next.lastReading)
+            .putInt("stepToday", next.today).putString("stepHist", StepHistory.encode(history, day)).apply()
+        stepsToday = next.today
+        stepWeek = StepHistory.week(history, day)
+        stepStatus = StepStatus.Ready
+    }
 
     fun open(s: Screen) { screens = screens + s }
     fun back() { screens = screens.dropLast(1) }
