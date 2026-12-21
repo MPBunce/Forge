@@ -87,6 +87,34 @@ fun Card(modifier: Modifier = Modifier, border: Color? = null, onClick: (() -> U
     }
 }
 
+/** One rounded container holding rows with hairline dividers, like an inset grouped list. */
+@Composable
+fun GroupedList(content: @Composable ColumnScope.() -> Unit) =
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) { Column(content = content) }
+
+@Composable
+fun GroupDivider() = androidx.compose.material3.Divider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+/** A tappable row for a [GroupedList], with a chevron on the right. */
+@Composable
+fun ListRow(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
+        Text("›", fontSize = 24.sp, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/** What an empty list shows, centred: an icon, a title, a line of help and one button. */
+@Composable
+fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String, button: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 96.dp, start = 32.dp, end = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.material3.Icon(icon, null, Modifier.height(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        androidx.compose.material3.TextButton(onClick = onClick) { Text(button, fontSize = 17.sp) }
+    }
+}
+
 /** An iOS-style segmented control: a grey track with the chosen option as a raised white pill, spanning the full width. */
 @Composable
 fun Segmented(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {

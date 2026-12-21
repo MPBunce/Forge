@@ -2,6 +2,7 @@ package com.mpbunce.forge.ui
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,26 +79,34 @@ fun RunningScreen(vm: AppViewModel) {
 // ---- Plans ----
 
 @Composable
-private fun PlansSection(vm: AppViewModel) {
+fun PlansSection(vm: AppViewModel) {
     val plans by vm.runPlans.collectAsState()
-    var picking by remember { mutableStateOf(false) }
-    plans.forEach { p ->
-        Card(onClick = { vm.open(Screen.RunPlanDetail(p.id)) }) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(p.name, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                if (p.isCompleted) Text("✔ Done", color = Green) else Caption("${p.completedCount} of ${p.sessions.size}")
-            }
-            Bar(p.completedCount.toDouble() / maxOf(p.sessions.size, 1), if (p.isCompleted) Green else MaterialTheme.colorScheme.primary)
-            p.nextSession?.let { Caption("Next: ${it.title} · ${it.summary}") }
-            if (p.coveredKm > 0) Caption("${km(Math.rint(p.coveredKm * 10) / 10)} covered")
-        }
+    if (plans.isEmpty() && !vm.pickPlan) {
+        EmptyState(androidx.compose.material.icons.Icons.Filled.DirectionsRun, "No Running Plans", "Pick a plan and Forge lines up every run.", "Add A Running Plan") { vm.pickPlan = true }
+        return
     }
-    if (plans.isEmpty()) Caption("Pick a plan and Forge lines up every run.")
-    OutlinedButton(onClick = { picking = !picking }, modifier = Modifier.fillMaxWidth()) { Text(if (picking) "Hide plans" else "＋ Start a plan") }
-    if (picking) RunPlanTemplate.all.forEach { t ->
-        Card(onClick = { vm.startPlan(t); picking = false }) {
-            Text(t.name, fontWeight = FontWeight.SemiBold)
-            Caption(t.summary); Caption(t.duration)
+    if (vm.pickPlan) {
+        SectionLabel("Choose a plan")
+        GroupedList {
+            RunPlanTemplate.all.forEachIndexed { i, t ->
+                if (i > 0) GroupDivider()
+                ListRow({ vm.startPlan(t); vm.pickPlan = false }) { Text(t.name, fontWeight = FontWeight.SemiBold, fontSize = 17.sp); Caption(t.summary); Caption(t.duration) }
+            }
+        }
+        TextButton(onClick = { vm.pickPlan = false }) { Text("Cancel") }
+    }
+    if (plans.isNotEmpty()) GroupedList {
+        plans.forEachIndexed { i, p ->
+            if (i > 0) GroupDivider()
+            ListRow({ vm.open(Screen.RunPlanDetail(p.id)) }) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(p.name, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    if (p.isCompleted) Text("✔ Done", color = Green) else Caption("${p.completedCount} of ${p.sessions.size}")
+                }
+                Bar(p.completedCount.toDouble() / maxOf(p.sessions.size, 1), if (p.isCompleted) Green else MaterialTheme.colorScheme.primary)
+                p.nextSession?.let { Caption("Next: ${it.title} · ${it.summary}") }
+                if (p.coveredKm > 0) Caption("${km(Math.rint(p.coveredKm * 10) / 10)} covered")
+            }
         }
     }
 }

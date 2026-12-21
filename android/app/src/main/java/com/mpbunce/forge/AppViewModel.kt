@@ -90,6 +90,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var restEnd by mutableStateOf(0L)
     var restTotal by mutableStateOf(0)
 
+    /** Training tab: which list is showing, and whether the run-plan picker is open. */
+    var trainingKind by mutableStateOf("Strength")
+    var pickPlan by mutableStateOf(false)
+
     /** The quote screen shows on first launch only. */
     var showSplash by mutableStateOf(!sp.getBoolean("hasSeenSplash", false))
     fun dismissSplash() { sp.edit().putBoolean("hasSeenSplash", true).apply(); showSplash = false }

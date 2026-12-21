@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +20,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,7 +100,18 @@ private fun Root(vm: AppViewModel) {
             },
         ) { pad ->
             Column(Modifier.padding(pad)) {
-                LargeTitle(vm.tab.title)
+                val cycles by vm.cycles.collectAsState()
+                val plans by vm.runPlans.collectAsState()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { LargeTitle(vm.tab.title) }
+                    // Like the iOS toolbar: an add button once there's something in the list (empty lists have their own).
+                    val strength = vm.trainingKind == "Strength"
+                    if (vm.tab == Tab.Cycles && (if (strength) cycles.isNotEmpty() else plans.isNotEmpty())) {
+                        IconButton(onClick = { if (strength) vm.open(Screen.NewCycle) else vm.pickPlan = !vm.pickPlan }) {
+                            Icon(androidx.compose.material.icons.Icons.Filled.Add, if (strength) "Add cycle" else "Add running plan", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
                 Box(Modifier.weight(1f)) {
                     when (vm.tab) {
                         Tab.Today -> TodayScreen(vm)

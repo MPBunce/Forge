@@ -1,6 +1,8 @@
 package com.mpbunce.forge.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,17 +101,21 @@ fun TodayScreen(vm: AppViewModel) {
 fun CyclesScreen(vm: AppViewModel) {
     val cycles by vm.cycles.collectAsState()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Button(onClick = { vm.open(Screen.NewCycle) }, modifier = Modifier.fillMaxWidth()) { Text("New cycle") }
-        if (cycles.isEmpty()) Caption("No cycles yet.")
-        cycles.forEach { c ->
-            Card(onClick = { vm.open(Screen.CycleDetail(c.id)) }) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(c.template, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    if (c.isCompleted) Pill("Finished", Palette.good)
+        Segmented(listOf("Strength", "Running"), vm.trainingKind, { vm.trainingKind = it })
+        if (vm.trainingKind == "Running") PlansSection(vm)
+        else if (cycles.isEmpty()) EmptyState(Icons.Filled.FitnessCenter, "No Cycles", "Start an exercise routine by adding a cycle!", "Add A Cycle") { vm.open(Screen.NewCycle) }
+        else GroupedList {
+            cycles.forEachIndexed { i, c ->
+                if (i > 0) GroupDivider()
+                ListRow({ vm.open(Screen.CycleDetail(c.id)) }) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(c.template, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                        if (c.isCompleted) Pill("Finished", Palette.good)
+                    }
+                    Caption("Started ${date(c.startDate)} · ${c.weightUnit}")
+                    Bar(if (c.days.isEmpty()) 0.0 else c.completedDayCount.toDouble() / c.days.size, if (c.isCompleted) Palette.good else MaterialTheme.colorScheme.primary)
+                    Caption("${c.completedDayCount} of ${c.days.size} days done")
                 }
-                Caption("Started ${date(c.startDate)} · ${c.weightUnit}")
-                Bar(if (c.days.isEmpty()) 0.0 else c.completedDayCount.toDouble() / c.days.size, if (c.isCompleted) Palette.good else MaterialTheme.colorScheme.primary)
-                Caption("${c.completedDayCount} of ${c.days.size} days done")
             }
         }
     }
