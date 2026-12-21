@@ -31,6 +31,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +84,22 @@ fun Card(modifier: Modifier = Modifier, border: Color? = null, onClick: (() -> U
             Modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), content = content,
         )
+    }
+}
+
+/** An iOS-style segmented control: a grey track with the chosen option as a raised white pill, spanning the full width. */
+@Composable
+fun Segmented(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(2.dp)) {
+        options.forEach { o ->
+            val on = o == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                    .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .clickable { onSelect(o) }.padding(vertical = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(o, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
 

@@ -104,7 +104,7 @@ fun GoalsSection(vm: AppViewModel) {
 private fun GoalRow(vm: AppViewModel, g: Goal, cycles: List<com.mpbunce.forge.core.Cycle>) {
     Card(onClick = { vm.editingGoal = g; vm.open(com.mpbunce.forge.Screen.EditGoal) }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { vm.toggleGoal(g) }) { Text(if (g.isCompleted) "✔" else "○", fontSize = 24.sp, color = if (g.isCompleted) Green else MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(if (g.isCompleted) "✔" else "○", Modifier.clickable { vm.toggleGoal(g) }.padding(4.dp), fontSize = 24.sp, color = if (g.isCompleted) Green else MaterialTheme.colorScheme.onSurfaceVariant)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(g.text, fontWeight = FontWeight.Medium)
                 val target = g.targetLbs

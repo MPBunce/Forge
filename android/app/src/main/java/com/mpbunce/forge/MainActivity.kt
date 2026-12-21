@@ -121,5 +121,8 @@ private fun Root(vm: AppViewModel) {
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         SummaryDialog(vm)
+        androidx.compose.animation.AnimatedVisibility(vm.showSplash, enter = androidx.compose.animation.EnterTransition.None, exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(600))) {
+            com.mpbunce.forge.ui.SplashScreen(vm::dismissSplash)
+        }
     }
 }

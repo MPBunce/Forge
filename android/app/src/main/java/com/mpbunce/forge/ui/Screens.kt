@@ -182,10 +182,10 @@ fun ProgressScreen(vm: AppViewModel) {
         .sortedByDescending { it.second.estimatedMax }
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("Charts") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Chips(listOf("Charts", "Goals", "Bests"), section, { it }, onSelect = { section = it })
+        Segmented(listOf("Charts", "Goals", "PRs"), section, { section = it })
         if (section == "Charts") ChartsSection(vm)
         if (section == "Goals") GoalsSection(vm)
-        if (section == "Bests") {
+        if (section == "PRs") {
         SectionLabel("Personal bests")
         if (lifts.isEmpty()) Caption("Log some sets and your best lifts show up here.")
         lifts.forEach { (name, b) ->

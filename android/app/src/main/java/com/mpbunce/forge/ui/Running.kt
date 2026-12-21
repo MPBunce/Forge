@@ -69,7 +69,7 @@ fun RunningScreen(vm: AppViewModel) {
     var section by rememberSaveable { mutableStateOf("Plans") }
     Scaffold(topBar = { TopBar("Running", vm::back) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Chips(listOf("Plans", "Races", "Runs"), section, { it }, onSelect = { section = it })
+            Segmented(listOf("Plans", "Races", "Runs"), section, { section = it })
             when (section) { "Plans" -> PlansSection(vm); "Races" -> RacesSection(vm); else -> RunsSection(vm) }
         }
     }

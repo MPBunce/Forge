@@ -90,6 +90,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var restEnd by mutableStateOf(0L)
     var restTotal by mutableStateOf(0)
 
+    /** The quote screen shows on first launch only. */
+    var showSplash by mutableStateOf(!sp.getBoolean("hasSeenSplash", false))
+    fun dismissSplash() { sp.edit().putBoolean("hasSeenSplash", true).apply(); showSplash = false }
+
     // ---- Running ----
 
     /** Plans with their sessions in order. Fresh objects each time so a change to one session still shows. */
