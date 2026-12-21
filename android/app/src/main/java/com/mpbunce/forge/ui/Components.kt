@@ -36,28 +36,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
+/** iOS system colors, so Forge looks the same on both phones. */
 object Palette {
-    val good = Color(0xFF1FAE6B)
-    val warn = Color(0xFFF2A100)
-    val bad = Color(0xFFE5484D)
-    val pr = Color(0xFFF2A100)
+    val good = Color(0xFF34C759)
+    val warn = Color(0xFFFF9500)
+    val bad = Color(0xFFFF3B30)
+    val pr = Color(0xFFFF9500)
 }
 
 @Composable
 fun ForgeTheme(content: @Composable () -> Unit) {
     val scheme = if (isSystemInDarkTheme()) {
         darkColorScheme(
-            primary = Color(0xFFFF8A57), onPrimary = Color(0xFF3A1500), background = Color(0xFF121212), surface = Color(0xFF1C1B1B),
-            surfaceVariant = Color(0xFF2B2926), onSurfaceVariant = Color(0xFFB8B0A8),
-            secondaryContainer = Color(0xFF5A2A12), onSecondaryContainer = Color(0xFFFFDBCB),
+            primary = Color(0xFF0A84FF), onPrimary = Color.White, background = Color.Black, onBackground = Color.White,
+            surface = Color(0xFF1C1C1E), onSurface = Color.White, surfaceTint = Color.Transparent,
+            surfaceVariant = Color(0xFF2C2C2E), onSurfaceVariant = Color(0xFF8E8E93), outline = Color(0xFF48484A), outlineVariant = Color(0xFF38383A),
+            secondaryContainer = Color(0xFF0A3A6B), onSecondaryContainer = Color(0xFF9CCBFF),
         )
     } else {
         lightColorScheme(
-            primary = Color(0xFFD9541B), onPrimary = Color.White, background = Color(0xFFFAF6F2), surface = Color.White,
-            surfaceVariant = Color(0xFFEDE6DF), onSurfaceVariant = Color(0xFF665D55),
-            secondaryContainer = Color(0xFFFFDBCB), onSecondaryContainer = Color(0xFF5A2208),
+            primary = Color(0xFF007AFF), onPrimary = Color.White, background = Color(0xFFF2F2F7), onBackground = Color.Black,
+            surface = Color.White, onSurface = Color.Black, surfaceTint = Color.Transparent,
+            surfaceVariant = Color(0xFFE5E5EA), onSurfaceVariant = Color(0xFF6C6C70), outline = Color(0xFFC7C7CC), outlineVariant = Color(0xFFD1D1D6),
+            secondaryContainer = Color(0xFFD6E8FF), onSecondaryContainer = Color(0xFF004999),
         )
+    }
+    val dark = isSystemInDarkTheme()
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        val window = (view.context as android.app.Activity).window
+        androidx.core.view.WindowCompat.getInsetsController(window, view).let { it.isAppearanceLightStatusBars = !dark; it.isAppearanceLightNavigationBars = !dark }
     }
     MaterialTheme(colorScheme = scheme, content = content)
 }
@@ -65,9 +75,9 @@ fun ForgeTheme(content: @Composable () -> Unit) {
 @Composable
 fun Card(modifier: Modifier = Modifier, border: Color? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp, shadowElevation = 1.dp,
-        border = border?.let { androidx.compose.foundation.BorderStroke(2.dp, it) },
+        modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp, shadowElevation = 0.dp,
+        border = border?.let { androidx.compose.foundation.BorderStroke(1.5.dp, it) },
     ) {
         Column(
             Modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(16.dp),
@@ -75,6 +85,11 @@ fun Card(modifier: Modifier = Modifier, border: Color? = null, onClick: (() -> U
         )
     }
 }
+
+/** The big page title each tab opens with, like a navigation bar's large title. */
+@Composable
+fun LargeTitle(text: String) =
+    Text(text, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold)
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) =
@@ -88,6 +103,7 @@ fun Caption(text: String, modifier: Modifier = Modifier, color: Color = Material
 @Composable
 fun TopBar(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         title = { Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1) },
         navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
         actions = actions,
@@ -96,8 +112,8 @@ fun TopBar(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.(
 
 @Composable
 fun Bar(fraction: Double, color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0.0, 1.0).toFloat()).height(10.dp).clip(CircleShape).background(color))
+    Box(modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0.0, 1.0).toFloat()).height(6.dp).clip(CircleShape).background(color))
     }
 }
 

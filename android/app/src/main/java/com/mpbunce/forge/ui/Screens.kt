@@ -55,6 +55,7 @@ fun TodayScreen(vm: AppViewModel) {
     val doneThisWeek = cycles.flatMap { it.days }.count { (it.completedDate ?: 0) >= weekAgo }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Caption(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d")))
         if (active == null || next == null) {
             Card {
                 Text("Ready to lift?", fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -78,6 +79,7 @@ fun TodayScreen(vm: AppViewModel) {
                 KeyRow("Workouts this week", doneThisWeek.toString())
             }
         }
+        RunningCard(vm)
         StepsCard(vm)
         DailyWorkCard(vm)
         val recent = cycles.flatMap { it.days }.filter { it.completedDate != null }.sortedByDescending { it.completedDate }.take(5)
@@ -228,10 +230,10 @@ fun LiftScreen(vm: AppViewModel, name: String) {
 }
 
 @Composable
-fun SettingsScreen(vm: AppViewModel) {
+fun SettingsScreen(vm: AppViewModel, asTab: Boolean = false) {
     val s by vm.settings.collectAsState()
     fun text(v: Double) = WeightConverter.format(v)
-    Scaffold(topBar = { TopBar("Settings", vm::back) }) { pad ->
+    val content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit = { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).then(bottomSpace), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Card {
                 SectionLabel("Units")
@@ -269,6 +271,8 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
     }
+    if (asTab) content(androidx.compose.foundation.layout.PaddingValues(0.dp))
+    else Scaffold(topBar = { TopBar("Settings", vm::back) }) { pad -> content(pad) }
 }
 
 @Composable

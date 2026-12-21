@@ -2,6 +2,10 @@ package com.mpbunce.forge
 
 import android.app.Application
 import android.Manifest
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Settings
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -17,6 +21,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mpbunce.forge.core.Cycle
 import com.mpbunce.forge.core.Goal
+import com.mpbunce.forge.core.LoggedRun
+import com.mpbunce.forge.core.RaceDistance
+import com.mpbunce.forge.core.RaceResult
+import com.mpbunce.forge.core.RunPlan
+import com.mpbunce.forge.core.RunPlanTemplate
+import com.mpbunce.forge.core.RunSession
 import com.mpbunce.forge.core.Goals
 import com.mpbunce.forge.core.DailyWorkEntry
 import com.mpbunce.forge.core.DailyWorkItem
@@ -44,7 +54,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class Tab(val title: String, val icon: String) { Today("Today", "🏋️"), Cycles("Cycles", "🔁"), Progress("Progress", "📈") }
+enum class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Today("Today", androidx.compose.material.icons.Icons.Filled.CalendarMonth),
+    Cycles("Training", androidx.compose.material.icons.Icons.Filled.FitnessCenter),
+    Progress("Progress", androidx.compose.material.icons.Icons.Filled.BarChart),
+    Settings("Settings", androidx.compose.material.icons.Icons.Filled.Settings),
+}
 
 sealed interface Screen {
     data class Workout(val dayId: Long) : Screen
@@ -53,6 +68,8 @@ sealed interface Screen {
     object NewCycle : Screen
     object DailyWork : Screen
     object EditGoal : Screen
+    object Running : Screen
+    data class RunPlanDetail(val planId: Long) : Screen
     object Settings : Screen
 }
 
@@ -72,6 +89,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** When the current rest ends (epoch ms), or 0. */
     var restEnd by mutableStateOf(0L)
     var restTotal by mutableStateOf(0)
+
+    // ---- Running ----
+
+    /** Plans with their sessions in order. Fresh objects each time so a change to one session still shows. */
+    val runPlans: StateFlow<List<RunPlan>> = combine(dao.runPlans(), dao.runSessions()) { plans, sessions ->
+        plans.map { p -> RunPlan().also { it.id = p.id; it.name = p.name; it.startDate = p.startDate; it.sessions = sessions.filter { s -> s.planId == p.id } } }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val races: StateFlow<List<RaceResult>> = dao.races().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val runs: StateFlow<List<LoggedRun>> = dao.runs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun startPlan(t: RunPlanTemplate) {
+        viewModelScope.launch {
+            val id = dao.insert(RunPlan().also { it.name = t.name; it.startDate = System.currentTimeMillis() })
+            dao.insertSessions(t.make().onEach { it.planId = id })
+        }
+    }
+
+    fun deletePlan(p: RunPlan) { viewModelScope.launch { dao.deleteSessionsOf(p.id); dao.delete(p) } }
+
+    /** Ticks a session off. A finished race session with a time also logs the race result. */
+    fun completeSession(s: RunSession, km: Double?, seconds: Int?) {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            s.completedDate = now; s.loggedKm = km; s.loggedSeconds = seconds
+            dao.update(s)
+            val race = s.raceDistance
+            if (race != null && seconds != null) dao.insert(RaceResult().also { it.distance = race; it.seconds = seconds; it.date = now; it.name = s.title })
+        }
+    }
+
+    fun reopenSession(s: RunSession) { viewModelScope.launch { s.completedDate = null; s.loggedKm = null; s.loggedSeconds = null; dao.update(s) } }
+
+    fun addRace(distance: RaceDistance, seconds: Int, date: Long, name: String) {
+        viewModelScope.launch { dao.insert(RaceResult().also { it.distance = distance; it.seconds = seconds; it.date = date; it.name = name.trim() }) }
+    }
+    fun deleteRace(r: RaceResult) { viewModelScope.launch { dao.delete(r) } }
+
+    fun addRun(km: Double, seconds: Int?, date: Long) {
+        viewModelScope.launch { dao.insert(LoggedRun().also { it.kilometres = km; it.seconds = seconds; it.date = date }) }
+    }
+    fun deleteRun(r: LoggedRun) { viewModelScope.launch { dao.delete(r) } }
 
     // ---- Progress: goals ----
 

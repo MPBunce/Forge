@@ -40,7 +40,7 @@ import com.mpbunce.forge.core.PersonalBests
 import com.mpbunce.forge.core.LiftChart
 import com.mpbunce.forge.core.WeightConverter
 
-private val Green = Color(0xFF2E9E5B)
+private val Green = com.mpbunce.forge.ui.Palette.good
 
 // ---- Charts ----
 
@@ -97,6 +97,7 @@ fun GoalsSection(vm: AppViewModel) {
     Caption("Lift goals tick themselves off when you log a set at the target weight. Tick the rest off yourself.")
     goals.forEach { g -> GoalRow(vm, g, cycles) }
     OutlinedButton(onClick = { vm.editingGoal = null; vm.open(com.mpbunce.forge.Screen.EditGoal) }, modifier = Modifier.fillMaxWidth()) { Text("＋ Add goal") }
+    RunningGoals(vm)
 }
 
 @Composable

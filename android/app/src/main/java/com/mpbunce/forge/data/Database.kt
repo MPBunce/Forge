@@ -13,6 +13,10 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.mpbunce.forge.core.DailyWorkEntry
 import com.mpbunce.forge.core.Goal
+import com.mpbunce.forge.core.LoggedRun
+import com.mpbunce.forge.core.RaceResult
+import com.mpbunce.forge.core.RunPlan
+import com.mpbunce.forge.core.RunSession
 import com.mpbunce.forge.core.DailyWorkItem
 import com.mpbunce.forge.core.Cycle
 import com.mpbunce.forge.core.ExSet
@@ -31,6 +35,19 @@ interface ForgeDao {
     @Query("SELECT * FROM daily_work_entry") fun dailyEntries(): Flow<List<DailyWorkEntry>>
     @Query("SELECT * FROM daily_work_entry WHERE itemId = :itemId AND day = :day LIMIT 1") suspend fun dailyEntry(itemId: Long, day: Long): DailyWorkEntry?
     @Query("DELETE FROM daily_work_entry WHERE itemId = :itemId") suspend fun deleteEntriesOf(itemId: Long)
+    @Query("SELECT * FROM run_plan ORDER BY startDate DESC, id DESC") fun runPlans(): Flow<List<RunPlan>>
+    @Query("SELECT * FROM run_session ORDER BY week, number, id") fun runSessions(): Flow<List<RunSession>>
+    @Query("SELECT * FROM race_result ORDER BY date DESC, id DESC") fun races(): Flow<List<RaceResult>>
+    @Query("SELECT * FROM logged_run ORDER BY date DESC, id DESC") fun runs(): Flow<List<LoggedRun>>
+    @Query("DELETE FROM run_session WHERE planId = :planId") suspend fun deleteSessionsOf(planId: Long)
+    @Insert suspend fun insert(p: RunPlan): Long
+    @Insert suspend fun insertSessions(list: List<RunSession>)
+    @Update suspend fun update(s: RunSession)
+    @Delete suspend fun delete(p: RunPlan)
+    @Insert suspend fun insert(r: RaceResult): Long
+    @Delete suspend fun delete(r: RaceResult)
+    @Insert suspend fun insert(r: LoggedRun): Long
+    @Delete suspend fun delete(r: LoggedRun)
     @Query("SELECT * FROM goal ORDER BY sortOrder, id") fun goals(): Flow<List<Goal>>
     @Query("SELECT COUNT(*) FROM goal") suspend fun goalCount(): Int
     @Insert suspend fun insert(g: Goal): Long
@@ -64,11 +81,21 @@ interface ForgeDao {
     @Query("DELETE FROM exercise_set WHERE exerciseId = :exerciseId") suspend fun deleteSetsOf(exerciseId: Long)
 }
 
-@Database(entities = [Cycle::class, TrainingDay::class, Exercise::class, ExSet::class, DailyWorkItem::class, DailyWorkEntry::class, Goal::class], version = 3, exportSchema = false)
+@Database(entities = [Cycle::class, TrainingDay::class, Exercise::class, ExSet::class, DailyWorkItem::class, DailyWorkEntry::class, Goal::class, RunPlan::class, RunSession::class, RaceResult::class, LoggedRun::class], version = 4, exportSchema = false)
 abstract class ForgeDatabase : RoomDatabase() {
     abstract fun dao(): ForgeDao
 
     companion object {
+        /** Adds running: plans, their sessions, race results and one-off runs. Only new tables. */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `run_plan` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `startDate` INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `run_session` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `planId` INTEGER NOT NULL, `week` INTEGER NOT NULL, `number` INTEGER NOT NULL, `title` TEXT NOT NULL, `segmentsRaw` TEXT NOT NULL, `completedDate` INTEGER, `loggedKm` REAL, `loggedSeconds` INTEGER)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `race_result` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `distanceRaw` TEXT NOT NULL, `seconds` INTEGER NOT NULL, `date` INTEGER NOT NULL, `name` TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `logged_run` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date` INTEGER NOT NULL, `kilometres` REAL NOT NULL, `seconds` INTEGER)")
+            }
+        }
+
         /** Adds strength goals. Only a new table, so nothing already logged is touched. */
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -87,7 +114,7 @@ abstract class ForgeDatabase : RoomDatabase() {
 
         @Volatile private var instance: ForgeDatabase? = null
         fun get(context: Context): ForgeDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(context.applicationContext, ForgeDatabase::class.java, "forge.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+            instance ?: Room.databaseBuilder(context.applicationContext, ForgeDatabase::class.java, "forge.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
         }
     }
 }

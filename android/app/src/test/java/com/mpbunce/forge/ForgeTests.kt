@@ -338,3 +338,60 @@ class GoalTests {
         assertEquals(1, p.size); assertEquals(100 * (1 + 5 / 30.0), p[0].oneRepMax, 0.01)
     }
 }
+
+class RunningTests {
+    @Test fun timesParseAndFormat() {
+        assertEquals(25 * 60 + 30, RaceTime.parse("25:30")); assertEquals(3600 + 5 * 60 + 30, RaceTime.parse("1:05:30")); assertEquals(45 * 60, RaceTime.parse("45"))
+        assertNull(RaceTime.parse("25:75")); assertNull(RaceTime.parse("abc")); assertNull(RaceTime.parse("")); assertNull(RaceTime.parse("0"))
+        assertEquals("21:30", RaceTime.format(21 * 60 + 30)); assertEquals("1:36:00", RaceTime.format(96 * 60))
+    }
+
+    @Test fun paceIsPerKilometre() {
+        assertEquals("5:00 /km", RaceTime.pace(25 * 60, 5.0)); assertNull(RaceTime.pace(0, 5.0))
+        assertEquals("5:12 /km", RaceTime.pace(26 * 60, 5.0))
+    }
+
+    @Test fun segmentsRoundTrip() {
+        val segs = listOf(Segment.warmUp, Segment.run(60), Segment.walk(90), Segment.runKm(5.5), Segment.tempo(900))
+        assertEquals(segs, Segment.decode(Segment.encode(segs)))
+    }
+
+    @Test fun durationsAndDistancesRead() {
+        assertEquals("90 sec", Segment.formatDuration(90)); assertEquals("5 min", Segment.formatDuration(300)); assertEquals("2:30 min", Segment.formatDuration(150))
+        assertEquals("5 km", Segment.formatKm(5.0)); assertEquals("21.1 km", Segment.formatKm(21.1))
+    }
+
+    @Test fun couchTo5KHasNineWeeksOfThree() {
+        val s = RunPlanTemplate.couchTo5K.make()
+        assertEquals(27, s.size); assertEquals(9, s.maxOf { it.week })
+        assertEquals("Run 60 sec / walk 90 sec × 8", s.first().summary)
+        assertEquals(30 * 60 + 600, s.last().totalSeconds)
+        assertTrue(s.all { it.isTimed })
+    }
+
+    @Test fun distancePlansAreInKilometres() {
+        val half = RunPlanTemplate.halfMarathon.make()
+        assertEquals(36, half.size); assertFalse(half.first().isTimed); assertEquals("Run 4 km", half.first().summary)
+        assertEquals(RaceDistance.Half, half.last().raceDistance); assertEquals("Run 21.1 km", half.last().summary)
+    }
+
+    @Test fun everyTemplateHasThreeRunsAWeek() {
+        RunPlanTemplate.all.forEach { t -> t.make().groupBy { it.week }.values.forEach { assertEquals(t.name, 3, it.size) } }
+        assertEquals(RaceDistance.TenK, RunPlanTemplate.fiveToTenK.make().last().raceDistance)
+    }
+
+    @Test fun completedSessionCountsLoggedOrPlannedDistance() {
+        val s = RunPlanTemplate.halfMarathon.make().first()
+        assertEquals(0.0, s.coveredKm, 0.0)
+        s.completedDate = 1L; assertEquals(4.0, s.coveredKm, 0.0)
+        s.loggedKm = 4.6; assertEquals(4.6, s.coveredKm, 0.0)
+    }
+
+    @Test fun raceGoalsTickFromLoggedRaces() {
+        fun race(secs: Int, date: Long) = RaceResult().also { it.distance = RaceDistance.FiveK; it.seconds = secs; it.date = date }
+        val list = listOf(race(26 * 60, 100), race(20 * 60, 300), race(22 * 60, 200))
+        assertEquals(100L, RaceGoals.firstFinish(list)!!.date); assertEquals(20 * 60, RaceGoals.best(list)!!.seconds)
+        assertEquals(300L, RaceGoals.targetHit(RaceDistance.FiveK, list)!!.date)
+        assertNull(RaceGoals.targetHit(RaceDistance.FiveK, listOf(race(23 * 60, 1)))); assertNull(RaceGoals.firstFinish(emptyList()))
+    }
+}

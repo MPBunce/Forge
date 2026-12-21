@@ -42,7 +42,7 @@ import com.mpbunce.forge.core.DailyWorkItem
 import com.mpbunce.forge.core.DailyWorkMethod
 import java.time.LocalDate
 
-private val Green = Color(0xFF2E9E5B)
+private val Green = com.mpbunce.forge.ui.Palette.good
 
 // ---- Steps ----
 

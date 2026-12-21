@@ -10,14 +10,19 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mpbunce.forge.ui.LargeTitle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +39,8 @@ import com.mpbunce.forge.ui.CycleDetailScreen
 import com.mpbunce.forge.ui.CyclesScreen
 import com.mpbunce.forge.ui.DailyWorkScreen
 import com.mpbunce.forge.ui.GoalFormScreen
+import com.mpbunce.forge.ui.RunPlanScreen
+import com.mpbunce.forge.ui.RunningScreen
 import com.mpbunce.forge.ui.ForgeTheme
 import com.mpbunce.forge.ui.LiftScreen
 import com.mpbunce.forge.ui.NewCycleScreen
@@ -51,6 +58,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Draw behind the status and navigation bars, like the iOS app fills the screen.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         vm.askForSteps = { stepPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION) }
         setContent { ForgeTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(vm) } } }
     }
@@ -68,25 +77,32 @@ private fun Root(vm: AppViewModel) {
     }
     Box(Modifier.fillMaxSize()) {
         Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text("Forge", fontWeight = FontWeight.Bold) },
-                    actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, "Settings") } },
-                )
-            },
+            containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                     Tab.values().forEach { t ->
-                        NavigationBarItem(selected = vm.tab == t, onClick = { vm.tab = t }, icon = { Text(t.icon) }, label = { Text(t.title) })
+                        NavigationBarItem(
+                            selected = vm.tab == t, onClick = { vm.tab = t },
+                            icon = { Icon(t.icon, t.title) }, label = { Text(t.title, fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                indicatorColor = MaterialTheme.colorScheme.surface,
+                            ),
+                        )
                     }
                 }
             },
         ) { pad ->
-            Box(Modifier.padding(pad)) {
-                when (vm.tab) {
-                    Tab.Today -> TodayScreen(vm)
-                    Tab.Cycles -> CyclesScreen(vm)
-                    Tab.Progress -> ProgressScreen(vm)
+            Column(Modifier.padding(pad)) {
+                LargeTitle(vm.tab.title)
+                Box(Modifier.weight(1f)) {
+                    when (vm.tab) {
+                        Tab.Today -> TodayScreen(vm)
+                        Tab.Cycles -> CyclesScreen(vm)
+                        Tab.Progress -> ProgressScreen(vm)
+                        Tab.Settings -> SettingsScreen(vm, asTab = true)
+                    }
                 }
             }
         }
@@ -98,6 +114,8 @@ private fun Root(vm: AppViewModel) {
                 Screen.NewCycle -> NewCycleScreen(vm)
                 Screen.DailyWork -> DailyWorkScreen(vm)
                 Screen.EditGoal -> GoalFormScreen(vm)
+                Screen.Running -> RunningScreen(vm)
+                is Screen.RunPlanDetail -> RunPlanScreen(vm, top.planId)
                 Screen.Settings -> SettingsScreen(vm)
             }
         }
